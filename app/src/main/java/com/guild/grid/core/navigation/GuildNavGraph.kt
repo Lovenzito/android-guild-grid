@@ -22,6 +22,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.guild.grid.presentation.home.HomeScreen
+import com.guild.grid.presentation.create.CreateTableScreen
 
 @Composable
 fun GuildNavGraph(
@@ -45,12 +46,15 @@ fun GuildNavGraph(
         }
 
         composable(route = GuildRoutes.CREATE_TABLE) {
-            PlaceholderScreen(
-                title = "Nova tabela",
-                description = "Fluxo de criação mockado. Os templates entrarão depois.",
-                primaryActionText = "Abrir tabela mockada",
-                onPrimaryAction = {
-                    navController.navigate(GuildRoutes.tableDetail("mock-table"))
+            CreateTableScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onCreateBlankClick = { tableName ->
+                    navController.navigate(GuildRoutes.tableDetail("mock-blank-${tableName.toRouteSuffix()}"))
+                },
+                onTemplateClick = { templateId, tableName ->
+                    navController.navigate(GuildRoutes.tableDetail("mock-$templateId-${tableName.toRouteSuffix()}"))
                 }
             )
         }
@@ -118,4 +122,11 @@ private fun PlaceholderScreen(
             }
         }
     }
+}
+
+private fun String.toRouteSuffix(): String {
+    return lowercase()
+        .replace(Regex("[^a-z0-9]+"), "-")
+        .trim('-')
+        .ifBlank { "untitled" }
 }
