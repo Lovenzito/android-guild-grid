@@ -15,11 +15,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             GuildGridTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    Text(text = "Guild Grid")
-                }
+                GuildGridApp()
             }
         }
     }
