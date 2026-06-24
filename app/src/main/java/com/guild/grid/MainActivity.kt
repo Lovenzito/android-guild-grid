@@ -1,20 +1,26 @@
 package com.guild.grid
 
-import android.app.Activity
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import com.guild.grid.core.theme.GuildGridTheme
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val textView = TextView(this).apply {
-            text = "Guild Grid"
-            textSize = 28f
-            gravity = Gravity.CENTER
+        setContent {
+            GuildGridTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    Text(text = "Guild Grid")
+                }
+            }
         }
-
-        setContentView(textView)
     }
 }
