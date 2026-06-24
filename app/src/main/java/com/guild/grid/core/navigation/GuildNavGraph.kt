@@ -21,6 +21,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.guild.grid.presentation.home.HomeScreen
 
 @Composable
 fun GuildNavGraph(
@@ -33,12 +34,12 @@ fun GuildNavGraph(
         modifier = modifier
     ) {
         composable(route = GuildRoutes.HOME) {
-            PlaceholderScreen(
-                title = "Guild Grid",
-                description = "Home mockada. A lista de tabelas ficará aqui.",
-                primaryActionText = "+ Nova tabela",
-                onPrimaryAction = {
+            HomeScreen(
+                onCreateTableClick = {
                     navController.navigate(GuildRoutes.CREATE_TABLE)
+                },
+                onTableClick = { tableId ->
+                    navController.navigate(GuildRoutes.tableDetail(tableId))
                 }
             )
         }
