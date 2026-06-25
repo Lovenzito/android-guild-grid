@@ -26,6 +26,7 @@ import com.guild.grid.presentation.components.GuildScreen
 import com.guild.grid.presentation.components.GuildScreenDescription
 import com.guild.grid.presentation.components.GuildScreenTitle
 import com.guild.grid.presentation.components.GuildSectionTitle
+import com.guild.grid.presentation.components.GuildEmptyState
 
 data class HomeTableItem(
     val id: String,
@@ -77,8 +78,11 @@ fun HomeScreen(
 
         if (tables.isEmpty()) {
             item {
-                HomeEmptyState(
-                    onCreateTableClick = onCreateTableClick
+                GuildEmptyState(
+                    title = "Nada por aqui ainda",
+                    description = "Crie sua primeira tabela, checklist ou lista estruturada.",
+                    actionText = "Criar primeira tabela",
+                    onActionClick = onCreateTableClick
                 )
             }
         } else {
@@ -122,43 +126,6 @@ private fun HomeHeader(
             text = "+ Nova tabela",
             onClick = onCreateTableClick
         )
-    }
-}
-
-@Composable
-private fun HomeEmptyState(
-    onCreateTableClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Nada por aqui ainda",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Crie sua primeira tabela, checklist ou lista estruturada.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(onClick = onCreateTableClick) {
-                Text(text = "Criar primeira tabela")
-            }
-        }
     }
 }
 
