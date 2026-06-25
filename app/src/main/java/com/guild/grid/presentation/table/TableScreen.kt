@@ -446,34 +446,43 @@ private fun TableEditContent(
     onAddRowClick: () -> Unit,
     onAddColumnClick: () -> Unit
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Button(onClick = onAddRowClick) {
-                Text(text = "+ Linha")
-            }
+    val horizontalScrollState = rememberScrollState()
 
-            OutlinedButton(onClick = onAddColumnClick) {
-                Text(text = "+ Coluna")
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Button(onClick = onAddRowClick) {
+                    Text(text = "+ Linha")
+                }
+
+                OutlinedButton(onClick = onAddColumnClick) {
+                    Text(text = "+ Coluna")
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        item {
+            Text(
+                text = "Colunas",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-        ) {
+        item {
             Row(
+                modifier = Modifier.horizontalScroll(horizontalScrollState),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 columns.forEach { column ->
                     OutlinedTextField(
-                        modifier = Modifier.width(150.dp),
+                        modifier = Modifier.width(160.dp),
                         value = column.name,
                         onValueChange = { newName ->
                             onColumnNameChange(column.id, newName)
@@ -485,31 +494,50 @@ private fun TableEditContent(
                     )
                 }
             }
+        }
 
-            Spacer(modifier = Modifier.height(8.dp))
+        item {
+            Text(
+                text = "Linhas",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
 
-            LazyColumn(
+        items(
+            items = rows,
+            key = { row -> row.id }
+        ) { row ->
+            Column(
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(
-                    items = rows,
-                    key = { row -> row.id }
-                ) { row ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        columns.forEach { column ->
-                            val value = row.values[column.id].orEmpty()
+                Text(
+                    text = "Linha ${row.id.removePrefix("row-")}",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
 
-                            OutlinedTextField(
-                                modifier = Modifier.width(150.dp),
-                                value = value,
-                                onValueChange = { newValue ->
-                                    onCellValueChange(row.id, column.id, newValue)
-                                },
-                                singleLine = true
-                            )
-                        }
+                Row(
+                    modifier = Modifier.horizontalScroll(horizontalScrollState),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    columns.forEach { column ->
+                        val value = row.values[column.id].orEmpty()
+
+                        OutlinedTextField(
+                            modifier = Modifier.width(160.dp),
+                            value = value,
+                            onValueChange = { newValue ->
+                                onCellValueChange(row.id, column.id, newValue)
+                            },
+                            label = {
+                                Text(text = column.name)
+                            },
+                            singleLine = true
+                        )
                     }
                 }
             }
