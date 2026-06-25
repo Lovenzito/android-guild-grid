@@ -23,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.guild.grid.presentation.home.HomeScreen
 import com.guild.grid.presentation.create.CreateTableScreen
+import com.guild.grid.presentation.table.TableScreen
 
 @Composable
 fun GuildNavGraph(
@@ -71,11 +72,9 @@ fun GuildNavGraph(
                 ?.getString(GuildRoutes.TABLE_ID_ARG)
                 .orEmpty()
 
-            PlaceholderScreen(
-                title = "Tabela",
-                description = "TableScreen mockada. tableId recebido: $tableId",
-                primaryActionText = "Voltar",
-                onPrimaryAction = {
+            TableScreen(
+                tableId = tableId,
+                onBackClick = {
                     navController.popBackStack()
                 }
             )
