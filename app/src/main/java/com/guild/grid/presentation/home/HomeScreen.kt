@@ -21,6 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.guild.grid.presentation.components.GuildFullWidthPrimaryButton
+import com.guild.grid.presentation.components.GuildScreen
+import com.guild.grid.presentation.components.GuildScreenDescription
+import com.guild.grid.presentation.components.GuildScreenTitle
+import com.guild.grid.presentation.components.GuildSectionTitle
 
 data class HomeTableItem(
     val id: String,
@@ -61,49 +66,36 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     tables: List<HomeTableItem> = MockHomeTables
 ) {
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+    GuildScreen(
+        modifier = modifier
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+        item {
+            HomeHeader(
+                onCreateTableClick = onCreateTableClick
+            )
+        }
+
+        if (tables.isEmpty()) {
             item {
-                HomeHeader(
+                HomeEmptyState(
                     onCreateTableClick = onCreateTableClick
                 )
             }
+        } else {
+            item {
+                GuildSectionTitle(text = "Recentes")
+            }
 
-            if (tables.isEmpty()) {
-                item {
-                    HomeEmptyState(
-                        onCreateTableClick = onCreateTableClick
-                    )
-                }
-            } else {
-                item {
-                    Text(
-                        text = "Recentes",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                }
-
-                items(
-                    items = tables,
-                    key = { table -> table.id }
-                ) { table ->
-                    HomeTableCard(
-                        table = table,
-                        onClick = {
-                            onTableClick(table.id)
-                        }
-                    )
-                }
+            items(
+                items = tables,
+                key = { table -> table.id }
+            ) { table ->
+                HomeTableCard(
+                    table = table,
+                    onClick = {
+                        onTableClick(table.id)
+                    }
+                )
             }
         }
     }
@@ -116,29 +108,20 @@ private fun HomeHeader(
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
-            text = "Guild Grid",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+        GuildScreenTitle(text = "Guild Grid")
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = "Tabelas, listas e notas estruturadas. Offline, simples e rápido.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground
+        GuildScreenDescription(
+            text = "Tabelas, listas e notas estruturadas. Offline, simples e rápido."
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        Button(
-            modifier = Modifier.fillMaxWidth(),
+        GuildFullWidthPrimaryButton(
+            text = "+ Nova tabela",
             onClick = onCreateTableClick
-        ) {
-            Text(text = "+ Nova tabela")
-        }
+        )
     }
 }
 
