@@ -151,6 +151,7 @@ fun GuildNavGraph(
                 isLoading = uiState.isLoading,
                 errorMessage = uiState.errorMessage,
                 onCellValueChange = tableDetailViewModel::updateCellValue,
+                onColumnNameChange = tableDetailViewModel::renameColumn,
                 onBackClick = {
                     navController.popBackStack()
                 }

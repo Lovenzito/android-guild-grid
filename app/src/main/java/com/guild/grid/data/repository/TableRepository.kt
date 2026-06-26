@@ -272,5 +272,26 @@ class TableRepository(
         }
     }
 
+    suspend fun renameColumnInTable(
+        tableId: String,
+        columnId: String,
+        name: String
+    ) {
+        val now = System.currentTimeMillis()
+
+        database.withTransaction {
+            columnDao.renameColumn(
+                columnId = columnId,
+                name = name,
+                updatedAt = now
+            )
+
+            tableDao.touchTable(
+                tableId = tableId,
+                updatedAt = now
+            )
+        }
+    }
+
 
 }

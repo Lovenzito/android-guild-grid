@@ -53,7 +53,8 @@ fun TableScreen(
     loadedRows: List<MockTableRow>? = null,
     isLoading: Boolean = false,
     errorMessage: String? = null,
-    onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit = { _, _, _ -> }
+    onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit = { _, _, _ -> },
+    onColumnNameChange: (columnId: String, name: String) -> Unit = { _, _ -> }
 ) {
     var mode by rememberSaveable(tableId) {
         mutableStateOf(TableScreenMode.VIEW)
@@ -135,6 +136,8 @@ fun TableScreen(
                 column
             }
         }
+
+        onColumnNameChange(columnId, name)
     }
 
     Surface(
