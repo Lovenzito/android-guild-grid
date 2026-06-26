@@ -32,6 +32,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guild.grid.presentation.create.CreateTableViewModel
 import com.guild.grid.presentation.create.CreateTableViewModelFactory
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.guild.grid.presentation.home.HomeViewModel
+import com.guild.grid.presentation.home.HomeViewModelFactory
 
 @Composable
 fun GuildNavGraph(
@@ -43,8 +46,22 @@ fun GuildNavGraph(
         startDestination = GuildRoutes.HOME,
         modifier = modifier
     ) {
+
         composable(route = GuildRoutes.HOME) {
+            val context = LocalContext.current
+
+            val viewModelFactory = remember(context) {
+                HomeViewModelFactory(context.applicationContext)
+            }
+
+            val homeViewModel: HomeViewModel = viewModel(
+                factory = viewModelFactory
+            )
+
+            val uiState by homeViewModel.uiState.collectAsState()
+
             HomeScreen(
+                tables = uiState.tables,
                 onCreateTableClick = {
                     navController.navigate(GuildRoutes.CREATE_TABLE)
                 },

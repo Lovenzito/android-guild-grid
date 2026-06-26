@@ -23,36 +23,12 @@ data class HomeTableItem(
     val updatedLabel: String
 )
 
-private val MockHomeTables = listOf(
-    HomeTableItem(
-        id = "mock-checklist",
-        name = "Checklist de viagem",
-        templateLabel = "Checklist",
-        summary = "4 itens para revisar antes de sair",
-        updatedLabel = "Atualizado agora"
-    ),
-    HomeTableItem(
-        id = "mock-shopping",
-        name = "Compras do mês",
-        templateLabel = "Compras",
-        summary = "Item, quantidade e categoria",
-        updatedLabel = "Atualizado ontem"
-    ),
-    HomeTableItem(
-        id = "mock-inventory",
-        name = "Inventário da casa",
-        templateLabel = "Inventário",
-        summary = "Controle simples de itens e locais",
-        updatedLabel = "Atualizado há 3 dias"
-    )
-)
-
 @Composable
 fun HomeScreen(
+    tables: List<HomeTableItem>,
     onCreateTableClick: () -> Unit,
     onTableClick: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    tables: List<HomeTableItem> = MockHomeTables
+    modifier: Modifier = Modifier
 ) {
     GuildScreen(
         modifier = modifier
