@@ -6,6 +6,8 @@ import com.guild.grid.data.local.entity.ColumnEntity
 import com.guild.grid.data.local.entity.RowEntity
 import com.guild.grid.data.local.entity.TableEntity
 import kotlinx.coroutines.flow.Flow
+import androidx.room.withTransaction
+import java.util.UUID
 
 class TableRepository(
     private val database: GuildGridDatabase
@@ -29,6 +31,60 @@ class TableRepository(
 
     suspend fun insertTable(table: TableEntity) {
         tableDao.insertTable(table)
+    }
+
+    suspend fun createBlankTable(name: String): String {
+        val now = System.currentTimeMillis()
+
+        val tableId = UUID.randomUUID().toString()
+        val columnId = UUID.randomUUID().toString()
+        val rowId = UUID.randomUUID().toString()
+        val cellId = UUID.randomUUID().toString()
+
+        val table = TableEntity(
+            id = tableId,
+            name = name,
+            templateKey = "blank",
+            createdAt = now,
+            updatedAt = now
+        )
+
+        val column = ColumnEntity(
+            id = columnId,
+            tableId = tableId,
+            name = "Coluna 1",
+            type = "text",
+            position = 0,
+            createdAt = now,
+            updatedAt = now
+        )
+
+        val row = RowEntity(
+            id = rowId,
+            tableId = tableId,
+            position = 0,
+            createdAt = now,
+            updatedAt = now
+        )
+
+        val cell = CellEntity(
+            id = cellId,
+            tableId = tableId,
+            rowId = rowId,
+            columnId = columnId,
+            value = "",
+            createdAt = now,
+            updatedAt = now
+        )
+
+        database.withTransaction {
+            tableDao.insertTable(table)
+            columnDao.insertColumn(column)
+            rowDao.insertRow(row)
+            cellDao.insertCell(cell)
+        }
+
+        return tableId
     }
 
     suspend fun updateTable(table: TableEntity) {
@@ -192,4 +248,6 @@ class TableRepository(
     suspend fun deleteCellsByColumnId(columnId: String) {
         cellDao.deleteCellsByColumnId(columnId)
     }
+
+
 }
