@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.lazy.itemsIndexed
 
 @Composable
 fun TableEditContent(
@@ -88,16 +89,16 @@ fun TableEditContent(
             )
         }
 
-        items(
+        itemsIndexed(
             items = rows,
-            key = { row -> row.id }
-        ) { row ->
+            key = { _, row -> row.id }
+        ) { index, row ->
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Linha ${row.id.removePrefix("row-")}",
+                    text = "Linha ${index + 1}",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary

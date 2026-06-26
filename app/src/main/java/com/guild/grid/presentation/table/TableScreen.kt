@@ -46,26 +46,38 @@ data class MockTableRow(
 fun TableScreen(
     tableId: String,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    loadedTableName: String? = null,
+    loadedTemplateKey: String? = null,
+    loadedColumns: List<MockTableColumn>? = null,
+    loadedRows: List<MockTableRow>? = null,
+    isLoading: Boolean = false,
+    errorMessage: String? = null
 ) {
     var mode by rememberSaveable(tableId) {
         mutableStateOf(TableScreenMode.VIEW)
     }
 
-    var columns by remember(tableId) {
-        mutableStateOf(createMockColumns(tableId))
+    var columns by remember(tableId, loadedColumns) {
+        mutableStateOf(
+            loadedColumns ?: createMockColumns(tableId)
+        )
     }
 
-    var rows by remember(tableId) {
-        mutableStateOf(createMockRows(tableId))
+    var rows by remember(tableId, loadedRows) {
+        mutableStateOf(
+            loadedRows ?: createMockRows(tableId)
+        )
     }
 
-    val tableName = remember(tableId) {
-        createMockTableName(tableId)
-    }
+    val tableName = loadedTableName
+        ?.takeIf { it.isNotBlank() }
+        ?: remember(tableId) {
+            createMockTableName(tableId)
+        }
 
-    val tableKind = remember(tableId) {
-        createMockTableKind(tableId)
+    val tableKind = remember(tableId, loadedTemplateKey) {
+        createMockTableKind(loadedTemplateKey ?: tableId)
     }
 
     BackHandler(enabled = mode == TableScreenMode.EDIT) {
@@ -144,6 +156,24 @@ fun TableScreen(
             )
 
             Spacer(modifier = Modifier.height(20.dp))
+
+            if (isLoading) {
+                Text(
+                    text = "Carregando tabela...",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                return@Column
+            }
+
+            if (errorMessage != null) {
+                Text(
+                    text = errorMessage,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+                return@Column
+            }
 
             when (mode) {
                 TableScreenMode.VIEW -> {

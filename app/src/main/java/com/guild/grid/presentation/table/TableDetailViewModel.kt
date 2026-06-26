@@ -1,0 +1,82 @@
+package com.guild.grid.presentation.table
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.guild.grid.data.local.entity.CellEntity
+import com.guild.grid.data.local.entity.ColumnEntity
+import com.guild.grid.data.local.entity.RowEntity
+import com.guild.grid.data.repository.TableRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+data class TableDetailUiState(
+    val isLoading: Boolean = true,
+    val tableName: String = "",
+    val templateKey: String = "blank",
+    val columns: List<MockTableColumn> = emptyList(),
+    val rows: List<MockTableRow> = emptyList(),
+    val errorMessage: String? = null
+)
+
+class TableDetailViewModel(
+    private val tableId: String,
+    tableRepository: TableRepository
+) : ViewModel() {
+
+    val uiState: StateFlow<TableDetailUiState> = combine(
+        tableRepository.observeTableById(tableId),
+        tableRepository.observeColumnsByTableId(tableId),
+        tableRepository.observeRowsByTableId(tableId),
+        tableRepository.observeCellsByTableId(tableId)
+    ) { table, columns, rows, cells ->
+        if (table == null) {
+            TableDetailUiState(
+                isLoading = false,
+                errorMessage = "Tabela não encontrada."
+            )
+        } else {
+            TableDetailUiState(
+                isLoading = false,
+                tableName = table.name,
+                templateKey = table.templateKey,
+                columns = columns.toMockColumns(),
+                rows = rows.toMockRows(cells)
+            )
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = TableDetailUiState()
+    )
+}
+
+private fun List<ColumnEntity>.toMockColumns(): List<MockTableColumn> {
+    return map { column ->
+        MockTableColumn(
+            id = column.id,
+            name = column.name,
+            type = column.type
+        )
+    }
+}
+
+private fun List<RowEntity>.toMockRows(
+    cells: List<CellEntity>
+): List<MockTableRow> {
+    val cellsByRowId = cells.groupBy { cell ->
+        cell.rowId
+    }
+
+    return map { row ->
+        val rowCells = cellsByRowId[row.id].orEmpty()
+
+        MockTableRow(
+            id = row.id,
+            values = rowCells.associate { cell ->
+                cell.columnId to cell.value
+            }
+        )
+    }
+}

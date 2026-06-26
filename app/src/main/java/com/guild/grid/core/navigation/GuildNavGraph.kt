@@ -35,6 +35,8 @@ import com.guild.grid.presentation.create.CreateTableViewModelFactory
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.guild.grid.presentation.home.HomeViewModel
 import com.guild.grid.presentation.home.HomeViewModelFactory
+import com.guild.grid.presentation.table.TableDetailViewModel
+import com.guild.grid.presentation.table.TableDetailViewModelFactory
 
 @Composable
 fun GuildNavGraph(
@@ -125,8 +127,29 @@ fun GuildNavGraph(
                 ?.getString(GuildRoutes.TABLE_ID_ARG)
                 .orEmpty()
 
+            val context = LocalContext.current
+
+            val viewModelFactory = remember(context, tableId) {
+                TableDetailViewModelFactory(
+                    context = context.applicationContext,
+                    tableId = tableId
+                )
+            }
+
+            val tableDetailViewModel: TableDetailViewModel = viewModel(
+                factory = viewModelFactory
+            )
+
+            val uiState by tableDetailViewModel.uiState.collectAsState()
+
             TableScreen(
                 tableId = tableId,
+                loadedTableName = uiState.tableName,
+                loadedTemplateKey = uiState.templateKey,
+                loadedColumns = uiState.columns,
+                loadedRows = uiState.rows,
+                isLoading = uiState.isLoading,
+                errorMessage = uiState.errorMessage,
                 onBackClick = {
                     navController.popBackStack()
                 }
