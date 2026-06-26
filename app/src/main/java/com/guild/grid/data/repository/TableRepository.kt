@@ -293,5 +293,53 @@ class TableRepository(
         }
     }
 
+    suspend fun addRowToTable(tableId: String): String {
+        val now = System.currentTimeMillis()
+
+        val columns = columnDao.getColumnsByTableId(tableId)
+        val rows = rowDao.getRowsByTableId(tableId)
+
+        val nextPosition = (rows.maxOfOrNull { row ->
+            row.position
+        } ?: -1) + 1
+
+        val rowId = UUID.randomUUID().toString()
+
+        val row = RowEntity(
+            id = rowId,
+            tableId = tableId,
+            position = nextPosition,
+            createdAt = now,
+            updatedAt = now
+        )
+
+        val cells = columns.map { column ->
+            CellEntity(
+                id = UUID.randomUUID().toString(),
+                tableId = tableId,
+                rowId = rowId,
+                columnId = column.id,
+                value = "",
+                createdAt = now,
+                updatedAt = now
+            )
+        }
+
+        database.withTransaction {
+            rowDao.insertRow(row)
+
+            if (cells.isNotEmpty()) {
+                cellDao.insertCells(cells)
+            }
+
+            tableDao.touchTable(
+                tableId = tableId,
+                updatedAt = now
+            )
+        }
+
+        return rowId
+    }
+
 
 }

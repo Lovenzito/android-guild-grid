@@ -54,7 +54,8 @@ fun TableScreen(
     isLoading: Boolean = false,
     errorMessage: String? = null,
     onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit = { _, _, _ -> },
-    onColumnNameChange: (columnId: String, name: String) -> Unit = { _, _ -> }
+    onColumnNameChange: (columnId: String, name: String) -> Unit = { _, _ -> },
+    onAddRowRequest: (() -> Unit)? = null
 ) {
     var mode by rememberSaveable(tableId) {
         mutableStateOf(TableScreenMode.VIEW)
@@ -101,6 +102,11 @@ fun TableScreen(
     }
 
     fun addRow() {
+        if (onAddRowRequest != null) {
+            onAddRowRequest()
+            return
+        }
+
         val rowNumber = rows.size + 1
         val newRow = MockTableRow(
             id = "row-$rowNumber",
