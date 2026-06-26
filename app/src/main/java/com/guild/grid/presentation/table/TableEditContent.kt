@@ -1,0 +1,129 @@
+package com.guild.grid.presentation.table
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun TableEditContent(
+    columns: List<MockTableColumn>,
+    rows: List<MockTableRow>,
+    onColumnNameChange: (columnId: String, name: String) -> Unit,
+    onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit,
+    onAddRowClick: () -> Unit,
+    onAddColumnClick: () -> Unit
+) {
+    val horizontalScrollState = rememberScrollState()
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Button(onClick = onAddRowClick) {
+                    Text(text = "+ Linha")
+                }
+
+                OutlinedButton(onClick = onAddColumnClick) {
+                    Text(text = "+ Coluna")
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "Colunas",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+
+        item {
+            Row(
+                modifier = Modifier.horizontalScroll(horizontalScrollState),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                columns.forEach { column ->
+                    OutlinedTextField(
+                        modifier = Modifier.width(160.dp),
+                        value = column.name,
+                        onValueChange = { newName ->
+                            onColumnNameChange(column.id, newName)
+                        },
+                        label = {
+                            Text(text = "Coluna")
+                        },
+                        singleLine = true
+                    )
+                }
+            }
+        }
+
+        item {
+            Text(
+                text = "Linhas",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+
+        items(
+            items = rows,
+            key = { row -> row.id }
+        ) { row ->
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Linha ${row.id.removePrefix("row-")}",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Row(
+                    modifier = Modifier.horizontalScroll(horizontalScrollState),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    columns.forEach { column ->
+                        val value = row.values[column.id].orEmpty()
+
+                        OutlinedTextField(
+                            modifier = Modifier.width(160.dp),
+                            value = value,
+                            onValueChange = { newValue ->
+                                onCellValueChange(row.id, column.id, newValue)
+                            },
+                            label = {
+                                Text(text = column.name)
+                            },
+                            singleLine = true
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

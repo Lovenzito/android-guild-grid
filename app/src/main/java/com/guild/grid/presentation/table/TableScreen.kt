@@ -1,25 +1,12 @@
 package com.guild.grid.presentation.table
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,12 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.guild.grid.presentation.components.GuildPrimaryButton
 import com.guild.grid.presentation.components.GuildScreenHeader
+
 enum class TableScreenMode {
     VIEW,
     EDIT
@@ -256,263 +242,6 @@ private fun TableViewContent(
                 columns = columns,
                 rows = rows
             )
-        }
-    }
-}
-
-@Composable
-private fun ChecklistViewContent(
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>,
-    onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit
-) {
-    val booleanColumn = columns.firstOrNull { column ->
-        column.type == "boolean"
-    }
-
-    val textColumn = columns.firstOrNull { column ->
-        column.type != "boolean"
-    }
-
-    if (booleanColumn == null || textColumn == null) {
-        CompactTableViewContent(
-            columns = columns,
-            rows = rows
-        )
-        return
-    }
-
-    LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(
-            items = rows,
-            key = { row -> row.id }
-        ) { row ->
-            val checked = row.values[booleanColumn.id]
-                .equals("true", ignoreCase = true)
-
-            val itemText = row.values[textColumn.id].orEmpty()
-
-            Card(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Checkbox(
-                        checked = checked,
-                        onCheckedChange = { newValue ->
-                            onBooleanCellToggle(row.id, booleanColumn.id, newValue)
-                        }
-                    )
-
-                    Text(
-                        text = itemText.ifBlank { "Item sem nome" },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun QuickNoteViewContent(
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>
-) {
-    val contentColumn = columns.firstOrNull()
-
-    LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(
-            items = rows,
-            key = { row -> row.id }
-        ) { row ->
-            val text = contentColumn
-                ?.let { column -> row.values[column.id] }
-                .orEmpty()
-
-            Card(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    modifier = Modifier.padding(16.dp),
-                    text = text.ifBlank { "Nota vazia" },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CompactTableViewContent(
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .horizontalScroll(rememberScrollState())
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            columns.forEach { column ->
-                Text(
-                    modifier = Modifier.width(150.dp),
-                    text = column.name,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(
-                items = rows,
-                key = { row -> row.id }
-            ) { row ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    columns.forEach { column ->
-                        Card(
-                            modifier = Modifier.width(150.dp)
-                        ) {
-                            Text(
-                                modifier = Modifier.padding(16.dp),
-                                text = row.values[column.id]
-                                    .orEmpty()
-                                    .ifBlank { "—" },
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TableEditContent(
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>,
-    onColumnNameChange: (columnId: String, name: String) -> Unit,
-    onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit,
-    onAddRowClick: () -> Unit,
-    onAddColumnClick: () -> Unit
-) {
-    val horizontalScrollState = rememberScrollState()
-
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Button(onClick = onAddRowClick) {
-                    Text(text = "+ Linha")
-                }
-
-                OutlinedButton(onClick = onAddColumnClick) {
-                    Text(text = "+ Coluna")
-                }
-            }
-        }
-
-        item {
-            Text(
-                text = "Colunas",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
-        item {
-            Row(
-                modifier = Modifier.horizontalScroll(horizontalScrollState),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                columns.forEach { column ->
-                    OutlinedTextField(
-                        modifier = Modifier.width(160.dp),
-                        value = column.name,
-                        onValueChange = { newName ->
-                            onColumnNameChange(column.id, newName)
-                        },
-                        label = {
-                            Text(text = "Coluna")
-                        },
-                        singleLine = true
-                    )
-                }
-            }
-        }
-
-        item {
-            Text(
-                text = "Linhas",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
-        items(
-            items = rows,
-            key = { row -> row.id }
-        ) { row ->
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Linha ${row.id.removePrefix("row-")}",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                Row(
-                    modifier = Modifier.horizontalScroll(horizontalScrollState),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    columns.forEach { column ->
-                        val value = row.values[column.id].orEmpty()
-
-                        OutlinedTextField(
-                            modifier = Modifier.width(160.dp),
-                            value = value,
-                            onValueChange = { newValue ->
-                                onCellValueChange(row.id, column.id, newValue)
-                            },
-                            label = {
-                                Text(text = column.name)
-                            },
-                            singleLine = true
-                        )
-                    }
-                }
-            }
         }
     }
 }
