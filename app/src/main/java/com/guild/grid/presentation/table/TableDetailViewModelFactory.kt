@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.guild.grid.data.local.database.GuildGridDatabaseProvider
 import com.guild.grid.data.repository.TableRepository
+import com.guild.grid.domain.usecase.UpdateCellValueUseCase
 
 class TableDetailViewModelFactory(
     private val context: Context,
@@ -20,10 +21,12 @@ class TableDetailViewModelFactory(
         if (modelClass.isAssignableFrom(TableDetailViewModel::class.java)) {
             val database = GuildGridDatabaseProvider.getDatabase(context.applicationContext)
             val tableRepository = TableRepository(database)
+            val updateCellValueUseCase = UpdateCellValueUseCase(tableRepository)
 
             return TableDetailViewModel(
                 tableId = tableId,
-                tableRepository = tableRepository
+                tableRepository = tableRepository,
+                updateCellValueUseCase = updateCellValueUseCase
             ) as T
         }
 

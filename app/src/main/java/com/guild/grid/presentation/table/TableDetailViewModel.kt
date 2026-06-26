@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import com.guild.grid.domain.usecase.UpdateCellValueUseCase
+import kotlinx.coroutines.launch
 
 data class TableDetailUiState(
     val isLoading: Boolean = true,
@@ -22,7 +24,8 @@ data class TableDetailUiState(
 
 class TableDetailViewModel(
     private val tableId: String,
-    tableRepository: TableRepository
+    tableRepository: TableRepository,
+    private val updateCellValueUseCase: UpdateCellValueUseCase
 ) : ViewModel() {
 
     val uiState: StateFlow<TableDetailUiState> = combine(
@@ -50,6 +53,23 @@ class TableDetailViewModel(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = TableDetailUiState()
     )
+
+    fun updateCellValue(
+        rowId: String,
+        columnId: String,
+        value: String
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                updateCellValueUseCase(
+                    tableId = tableId,
+                    rowId = rowId,
+                    columnId = columnId,
+                    value = value
+                )
+            }
+        }
+    }
 }
 
 private fun List<ColumnEntity>.toMockColumns(): List<MockTableColumn> {

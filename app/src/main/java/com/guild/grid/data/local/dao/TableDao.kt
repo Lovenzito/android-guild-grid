@@ -75,4 +75,16 @@ interface TableDao {
         isFavorite: Boolean,
         updatedAt: Long
     )
+
+    @Query(
+        """
+    UPDATE tables
+    SET updatedAt = :updatedAt
+    WHERE id = :tableId
+    """
+    )
+    suspend fun touchTable(
+        tableId: String,
+        updatedAt: Long
+    )
 }

@@ -249,5 +249,28 @@ class TableRepository(
         cellDao.deleteCellsByColumnId(columnId)
     }
 
+    suspend fun updateCellValueInTable(
+        tableId: String,
+        rowId: String,
+        columnId: String,
+        value: String
+    ) {
+        val now = System.currentTimeMillis()
+
+        database.withTransaction {
+            cellDao.updateCellValue(
+                rowId = rowId,
+                columnId = columnId,
+                value = value,
+                updatedAt = now
+            )
+
+            tableDao.touchTable(
+                tableId = tableId,
+                updatedAt = now
+            )
+        }
+    }
+
 
 }
