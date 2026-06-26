@@ -14,6 +14,7 @@ import com.guild.grid.domain.usecase.UpdateCellValueUseCase
 import kotlinx.coroutines.launch
 import com.guild.grid.domain.usecase.RenameColumnUseCase
 import com.guild.grid.domain.usecase.AddRowUseCase
+import com.guild.grid.domain.usecase.AddColumnUseCase
 
 data class TableDetailUiState(
     val isLoading: Boolean = true,
@@ -29,7 +30,8 @@ class TableDetailViewModel(
     tableRepository: TableRepository,
     private val updateCellValueUseCase: UpdateCellValueUseCase,
     private val renameColumnUseCase: RenameColumnUseCase,
-    private val addRowUseCase: AddRowUseCase
+    private val addRowUseCase: AddRowUseCase,
+    private val addColumnUseCase: AddColumnUseCase
 ) : ViewModel() {
 
     val uiState: StateFlow<TableDetailUiState> = combine(
@@ -94,6 +96,14 @@ class TableDetailViewModel(
         viewModelScope.launch {
             runCatching {
                 addRowUseCase(tableId)
+            }
+        }
+    }
+
+    fun addColumn() {
+        viewModelScope.launch {
+            runCatching {
+                addColumnUseCase(tableId)
             }
         }
     }

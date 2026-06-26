@@ -9,6 +9,7 @@ import com.guild.grid.data.repository.TableRepository
 import com.guild.grid.domain.usecase.UpdateCellValueUseCase
 import com.guild.grid.domain.usecase.RenameColumnUseCase
 import com.guild.grid.domain.usecase.AddRowUseCase
+import com.guild.grid.domain.usecase.AddColumnUseCase
 
 class TableDetailViewModelFactory(
     private val context: Context,
@@ -26,13 +27,15 @@ class TableDetailViewModelFactory(
             val updateCellValueUseCase = UpdateCellValueUseCase(tableRepository)
             val renameColumnUseCase = RenameColumnUseCase(tableRepository)
             val addRowUseCase = AddRowUseCase(tableRepository)
+            val addColumnUseCase = AddColumnUseCase(tableRepository)
 
             return TableDetailViewModel(
                 tableId = tableId,
                 tableRepository = tableRepository,
                 updateCellValueUseCase = updateCellValueUseCase,
                 renameColumnUseCase = renameColumnUseCase,
-                addRowUseCase = addRowUseCase
+                addRowUseCase = addRowUseCase,
+                addColumnUseCase = addColumnUseCase
             ) as T
         }
 

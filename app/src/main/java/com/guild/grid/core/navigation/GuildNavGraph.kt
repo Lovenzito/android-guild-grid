@@ -153,6 +153,7 @@ fun GuildNavGraph(
                 onCellValueChange = tableDetailViewModel::updateCellValue,
                 onColumnNameChange = tableDetailViewModel::renameColumn,
                 onAddRowRequest = tableDetailViewModel::addRow,
+                onAddColumnRequest = tableDetailViewModel::addColumn,
                 onBackClick = {
                     navController.popBackStack()
                 }

@@ -341,5 +341,55 @@ class TableRepository(
         return rowId
     }
 
+    suspend fun addColumnToTable(tableId: String): String {
+        val now = System.currentTimeMillis()
+
+        val columns = columnDao.getColumnsByTableId(tableId)
+        val rows = rowDao.getRowsByTableId(tableId)
+
+        val nextPosition = (columns.maxOfOrNull { column ->
+            column.position
+        } ?: -1) + 1
+
+        val columnId = UUID.randomUUID().toString()
+
+        val column = ColumnEntity(
+            id = columnId,
+            tableId = tableId,
+            name = "Coluna ${nextPosition + 1}",
+            type = "text",
+            position = nextPosition,
+            createdAt = now,
+            updatedAt = now
+        )
+
+        val cells = rows.map { row ->
+            CellEntity(
+                id = UUID.randomUUID().toString(),
+                tableId = tableId,
+                rowId = row.id,
+                columnId = columnId,
+                value = "",
+                createdAt = now,
+                updatedAt = now
+            )
+        }
+
+        database.withTransaction {
+            columnDao.insertColumn(column)
+
+            if (cells.isNotEmpty()) {
+                cellDao.insertCells(cells)
+            }
+
+            tableDao.touchTable(
+                tableId = tableId,
+                updatedAt = now
+            )
+        }
+
+        return columnId
+    }
+
 
 }
