@@ -10,11 +10,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.guild.grid.presentation.components.GuildFullWidthPrimaryButton
 import com.guild.grid.presentation.components.GuildScreen
-import com.guild.grid.presentation.components.GuildScreenDescription
-import com.guild.grid.presentation.components.GuildScreenTitle
 import com.guild.grid.presentation.components.GuildSectionTitle
 import com.guild.grid.presentation.components.GuildEmptyState
 import com.guild.grid.presentation.components.GuildTableCard
+import com.guild.grid.presentation.components.GuildScreenHeader
 
 data class HomeTableItem(
     val id: String,
@@ -103,12 +102,9 @@ private fun HomeHeader(
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        GuildScreenTitle(text = "Guild Grid")
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        GuildScreenDescription(
-            text = "Tabelas, listas e notas estruturadas. Offline, simples e rápido."
+        GuildScreenHeader(
+            title = "Guild Grid",
+            description = "Tabelas, listas e notas estruturadas. Offline, simples e rápido."
         )
 
         Spacer(modifier = Modifier.height(20.dp))

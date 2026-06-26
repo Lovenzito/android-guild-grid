@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.guild.grid.presentation.components.GuildTemplateCard
+import com.guild.grid.presentation.components.GuildFullWidthPrimaryButton
+import com.guild.grid.presentation.components.GuildScreenHeader
 
 data class CreateTableTemplateItem (
     val id: String,
@@ -149,27 +149,10 @@ private fun CreateTableHeader(
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        OutlinedButton(
-            onClick = onBackClick
-        ) {
-            Text(text = "Voltar")
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Text(
-            text = "Nova tabela",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Dê um nome e escolha como quer começar.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground
+        GuildScreenHeader(
+            title = "Nova tabela",
+            description = "Dê um nome e escolha como quer começar.",
+            onBackClick = onBackClick
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -186,12 +169,10 @@ private fun CreateTableHeader(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Button(
-            modifier = Modifier.fillMaxWidth(),
+        GuildFullWidthPrimaryButton(
+            text = "Criar em branco",
             enabled = canCreate,
             onClick = onCreateBlankClick
-        ) {
-            Text(text = "Criar em branco")
-        }
+        )
     }
 }

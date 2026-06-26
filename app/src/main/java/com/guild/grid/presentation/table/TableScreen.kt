@@ -32,7 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-
+import com.guild.grid.presentation.components.GuildPrimaryButton
+import com.guild.grid.presentation.components.GuildScreenHeader
 enum class TableScreenMode {
     VIEW,
     EDIT
@@ -193,58 +194,29 @@ private fun TableHeader(
     onEditClick: () -> Unit,
     onDoneClick: () -> Unit
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        OutlinedButton(
-            onClick = onBackClick
-        ) {
-            Text(text = "Voltar")
+    GuildScreenHeader(
+        title = tableName,
+        description = if (mode == TableScreenMode.VIEW) {
+            "Modo visualização"
+        } else {
+            "Modo edição"
+        },
+        onBackClick = onBackClick,
+        action = {
+            GuildPrimaryButton(
+                text = if (mode == TableScreenMode.VIEW) {
+                    "Editar"
+                } else {
+                    "Feito"
+                },
+                onClick = if (mode == TableScreenMode.VIEW) {
+                    onEditClick
+                } else {
+                    onDoneClick
+                }
+            )
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
-        ) {
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = tableName,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = if (mode == TableScreenMode.VIEW) {
-                        "Modo visualização"
-                    } else {
-                        "Modo edição"
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            Button(
-                onClick = if (mode == TableScreenMode.VIEW) onEditClick else onDoneClick
-            ) {
-                Text(
-                    text = if (mode == TableScreenMode.VIEW) {
-                        "Editar"
-                    } else {
-                        "Feito"
-                    }
-                )
-            }
-        }
-    }
+    )
 }
 
 @Composable
