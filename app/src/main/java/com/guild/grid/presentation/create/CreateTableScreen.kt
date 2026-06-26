@@ -1,31 +1,23 @@
 package com.guild.grid.presentation.create
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.guild.grid.presentation.components.GuildTemplateCard
 import com.guild.grid.presentation.components.GuildFullWidthPrimaryButton
+import com.guild.grid.presentation.components.GuildScreen
 import com.guild.grid.presentation.components.GuildScreenHeader
+import com.guild.grid.presentation.components.GuildSectionTitle
+import com.guild.grid.presentation.components.GuildTemplateCard
 
-data class CreateTableTemplateItem (
+data class CreateTableTemplateItem(
     val id: String,
     val title: String,
     val description: String,
@@ -73,67 +65,63 @@ private val MockCreateTemplates = listOf(
 
 @Composable
 fun CreateTableScreen(
+    uiState: CreateTableUiState,
+    onTableNameChange: (String) -> Unit,
     onBackClick: () -> Unit,
-    onCreateBlankClick: (tableName: String) -> Unit,
+    onCreateBlankClick: () -> Unit,
     onTemplateClick: (templateId: String, tableName: String) -> Unit,
     modifier: Modifier = Modifier,
     templates: List<CreateTableTemplateItem> = MockCreateTemplates
 ) {
-    var tableName by rememberSaveable {
-        mutableStateOf("")
-    }
+    val trimmedName = uiState.tableName.trim()
+    val canUseTemplate = trimmedName.isNotEmpty() && !uiState.isCreating
 
-    val trimmedName = tableName.trim()
-    val canCreate = trimmedName.isNotEmpty()
-
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+    GuildScreen(
+        modifier = modifier
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                CreateTableHeader(
-                    tableName = tableName,
-                    canCreate = canCreate,
-                    onTableNameChange = { value ->
-                        tableName = value
-                    },
-                    onBackClick = onBackClick,
-                    onCreateBlankClick = {
-                        onCreateBlankClick(trimmedName)
-                    }
-                )
-            }
+        item {
+            CreateTableHeader(
+                tableName = uiState.tableName,
+                canCreate = uiState.canCreateBlankTable,
+                isCreating = uiState.isCreating,
+                onTableNameChange = onTableNameChange,
+                onBackClick = onBackClick,
+                onCreateBlankClick = onCreateBlankClick
+            )
+        }
 
+        if (uiState.errorMessage != null) {
             item {
                 Text(
-                    text = "Templates",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground
+                    text = uiState.errorMessage,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
                 )
             }
+        }
 
-            items(
-                items = templates,
-                key = { template -> template.id }
-            ) { template ->
-                GuildTemplateCard(
-                    title = template.title,
-                    description = template.description,
-                    columnsPreview = template.columnsPreview,
-                    enabled = canCreate,
-                    disabledMessage = "Informe um nome para usar este template.",
-                    onClick = {
-                        onTemplateClick(template.id, trimmedName)
-                    }
-                )
-            }
+        item {
+            GuildSectionTitle(text = "Templates")
+        }
+
+        items(
+            items = templates,
+            key = { template -> template.id }
+        ) { template ->
+            GuildTemplateCard(
+                title = template.title,
+                description = template.description,
+                columnsPreview = template.columnsPreview,
+                enabled = canUseTemplate,
+                disabledMessage = if (uiState.isCreating) {
+                    "Aguarde a criação atual."
+                } else {
+                    "Informe um nome para usar este template."
+                },
+                onClick = {
+                    onTemplateClick(template.id, trimmedName)
+                }
+            )
         }
     }
 }
@@ -142,6 +130,7 @@ fun CreateTableScreen(
 private fun CreateTableHeader(
     tableName: String,
     canCreate: Boolean,
+    isCreating: Boolean,
     onTableNameChange: (String) -> Unit,
     onBackClick: () -> Unit,
     onCreateBlankClick: () -> Unit
@@ -164,13 +153,18 @@ private fun CreateTableHeader(
             label = {
                 Text(text = "Nome da tabela")
             },
-            singleLine = true
+            singleLine = true,
+            enabled = !isCreating
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         GuildFullWidthPrimaryButton(
-            text = "Criar em branco",
+            text = if (isCreating) {
+                "Criando..."
+            } else {
+                "Criar em branco"
+            },
             enabled = canCreate,
             onClick = onCreateBlankClick
         )

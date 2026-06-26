@@ -24,6 +24,14 @@ import androidx.navigation.navArgument
 import com.guild.grid.presentation.home.HomeScreen
 import com.guild.grid.presentation.create.CreateTableScreen
 import com.guild.grid.presentation.table.TableScreen
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.guild.grid.presentation.create.CreateTableViewModel
+import com.guild.grid.presentation.create.CreateTableViewModelFactory
 
 @Composable
 fun GuildNavGraph(
@@ -47,12 +55,40 @@ fun GuildNavGraph(
         }
 
         composable(route = GuildRoutes.CREATE_TABLE) {
+            val context = LocalContext.current
+
+            val viewModelFactory = remember(context) {
+                CreateTableViewModelFactory(context.applicationContext)
+            }
+
+            val createTableViewModel: CreateTableViewModel = viewModel(
+                factory = viewModelFactory
+            )
+
+            val uiState by createTableViewModel.uiState.collectAsState()
+
+            val createdTableId = uiState.createdTableId
+
+            LaunchedEffect(createdTableId) {
+                if (createdTableId != null) {
+                    createTableViewModel.consumeCreatedTableId()
+
+                    navController.navigate(GuildRoutes.tableDetail(createdTableId)) {
+                        popUpTo(GuildRoutes.CREATE_TABLE) {
+                            inclusive = true
+                        }
+                    }
+                }
+            }
+
             CreateTableScreen(
+                uiState = uiState,
+                onTableNameChange = createTableViewModel::onTableNameChange,
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onCreateBlankClick = { tableName ->
-                    navController.navigate(GuildRoutes.tableDetail("mock-blank-${tableName.toRouteSuffix()}"))
+                onCreateBlankClick = {
+                    createTableViewModel.createBlankTable()
                 },
                 onTemplateClick = { templateId, tableName ->
                     navController.navigate(GuildRoutes.tableDetail("mock-$templateId-${tableName.toRouteSuffix()}"))
