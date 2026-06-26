@@ -1,12 +1,20 @@
 package com.guild.grid.data.repository
 
-import com.guild.grid.data.local.dao.TableDao
+import com.guild.grid.data.local.database.GuildGridDatabase
+import com.guild.grid.data.local.entity.CellEntity
+import com.guild.grid.data.local.entity.ColumnEntity
+import com.guild.grid.data.local.entity.RowEntity
 import com.guild.grid.data.local.entity.TableEntity
 import kotlinx.coroutines.flow.Flow
 
 class TableRepository(
-    private val tableDao: TableDao
+    private val database: GuildGridDatabase
 ) {
+    private val tableDao = database.tableDao()
+    private val columnDao = database.columnDao()
+    private val rowDao = database.rowDao()
+    private val cellDao = database.cellDao()
+
     fun observeActiveTables(): Flow<List<TableEntity>> {
         return tableDao.observeActiveTables()
     }
@@ -49,5 +57,139 @@ class TableRepository(
             isFavorite = isFavorite,
             updatedAt = updatedAt
         )
+    }
+
+    fun observeColumnsByTableId(tableId: String): Flow<List<ColumnEntity>> {
+        return columnDao.observeColumnsByTableId(tableId)
+    }
+
+    suspend fun getColumnsByTableId(tableId: String): List<ColumnEntity> {
+        return columnDao.getColumnsByTableId(tableId)
+    }
+
+    suspend fun insertColumn(column: ColumnEntity) {
+        columnDao.insertColumn(column)
+    }
+
+    suspend fun insertColumns(columns: List<ColumnEntity>) {
+        columnDao.insertColumns(columns)
+    }
+
+    suspend fun renameColumn(
+        columnId: String,
+        name: String,
+        updatedAt: Long
+    ) {
+        columnDao.renameColumn(
+            columnId = columnId,
+            name = name,
+            updatedAt = updatedAt
+        )
+    }
+
+    suspend fun updateColumnPosition(
+        columnId: String,
+        position: Int,
+        updatedAt: Long
+    ) {
+        columnDao.updateColumnPosition(
+            columnId = columnId,
+            position = position,
+            updatedAt = updatedAt
+        )
+    }
+
+    suspend fun softDeleteColumn(
+        columnId: String,
+        deletedAt: Long
+    ) {
+        columnDao.softDeleteColumn(
+            columnId = columnId,
+            deletedAt = deletedAt
+        )
+    }
+
+    fun observeRowsByTableId(tableId: String): Flow<List<RowEntity>> {
+        return rowDao.observeRowsByTableId(tableId)
+    }
+
+    suspend fun getRowsByTableId(tableId: String): List<RowEntity> {
+        return rowDao.getRowsByTableId(tableId)
+    }
+
+    suspend fun insertRow(row: RowEntity) {
+        rowDao.insertRow(row)
+    }
+
+    suspend fun insertRows(rows: List<RowEntity>) {
+        rowDao.insertRows(rows)
+    }
+
+    suspend fun updateRowPosition(
+        rowId: String,
+        position: Int,
+        updatedAt: Long
+    ) {
+        rowDao.updateRowPosition(
+            rowId = rowId,
+            position = position,
+            updatedAt = updatedAt
+        )
+    }
+
+    suspend fun softDeleteRow(
+        rowId: String,
+        deletedAt: Long
+    ) {
+        rowDao.softDeleteRow(
+            rowId = rowId,
+            deletedAt = deletedAt
+        )
+    }
+
+    fun observeCellsByTableId(tableId: String): Flow<List<CellEntity>> {
+        return cellDao.observeCellsByTableId(tableId)
+    }
+
+    suspend fun getCellsByTableId(tableId: String): List<CellEntity> {
+        return cellDao.getCellsByTableId(tableId)
+    }
+
+    suspend fun getCellsByRowId(rowId: String): List<CellEntity> {
+        return cellDao.getCellsByRowId(rowId)
+    }
+
+    suspend fun insertCell(cell: CellEntity) {
+        cellDao.insertCell(cell)
+    }
+
+    suspend fun insertCells(cells: List<CellEntity>) {
+        cellDao.insertCells(cells)
+    }
+
+    suspend fun updateCell(cell: CellEntity) {
+        cellDao.updateCell(cell)
+    }
+
+    suspend fun updateCellValue(
+        rowId: String,
+        columnId: String,
+        value: String,
+        updatedAt: Long
+    ) {
+        cellDao.updateCellValue(
+            rowId = rowId,
+            columnId = columnId,
+            value = value,
+            updatedAt = updatedAt
+        )
+    }
+
+    suspend fun deleteCellsByRowId(rowId: String) {
+        cellDao.deleteCellsByRowId(rowId)
+    }
+
+    suspend fun deleteCellsByColumnId(columnId: String) {
+        cellDao.deleteCellsByColumnId(columnId)
     }
 }
