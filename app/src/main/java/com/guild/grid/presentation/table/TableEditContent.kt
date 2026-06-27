@@ -29,7 +29,8 @@ fun TableEditContent(
     onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit,
     onAddRowClick: () -> Unit,
     onAddColumnClick: () -> Unit,
-    onDeleteRowClick: (rowId: String) -> Unit
+    onDeleteRowClick: (rowId: String) -> Unit,
+    onDeleteColumnClick: (columnId: String) -> Unit
 ) {
     val horizontalScrollState = rememberScrollState()
 
@@ -65,18 +66,35 @@ fun TableEditContent(
                 modifier = Modifier.horizontalScroll(horizontalScrollState),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                val canDeleteColumns = columns.size > 1
+
                 columns.forEach { column ->
-                    OutlinedTextField(
+                    Column(
                         modifier = Modifier.width(160.dp),
-                        value = column.name,
-                        onValueChange = { newName ->
-                            onColumnNameChange(column.id, newName)
-                        },
-                        label = {
-                            Text(text = "Coluna")
-                        },
-                        singleLine = true
-                    )
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            modifier = Modifier.fillMaxWidth(),
+                            value = column.name,
+                            onValueChange = { newName ->
+                                onColumnNameChange(column.id, newName)
+                            },
+                            label = {
+                                Text(text = "Coluna")
+                            },
+                            singleLine = true
+                        )
+
+                        OutlinedButton(
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = canDeleteColumns,
+                            onClick = {
+                                onDeleteColumnClick(column.id)
+                            }
+                        ) {
+                            Text(text = "Excluir")
+                        }
+                    }
                 }
             }
         }

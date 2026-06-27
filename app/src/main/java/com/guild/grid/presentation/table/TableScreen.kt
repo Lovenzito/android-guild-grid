@@ -57,7 +57,8 @@ fun TableScreen(
     onColumnNameChange: (columnId: String, name: String) -> Unit = { _, _ -> },
     onAddRowRequest: (() -> Unit)? = null,
     onAddColumnRequest: (() -> Unit)? = null,
-    onDeleteRowRequest: ((rowId: String) -> Unit)? = null
+    onDeleteRowRequest: ((rowId: String) -> Unit)? = null,
+    onDeleteColumnRequest: ((columnId: String) -> Unit)? = null
 ) {
     var mode by rememberSaveable(tableId) {
         mutableStateOf(TableScreenMode.VIEW)
@@ -152,6 +153,27 @@ fun TableScreen(
         }
     }
 
+    fun deleteColumn(columnId: String) {
+        if (columns.size <= 1) {
+            return
+        }
+
+        if (onDeleteColumnRequest != null) {
+            onDeleteColumnRequest(columnId)
+            return
+        }
+
+        columns = columns.filterNot { column ->
+            column.id == columnId
+        }
+
+        rows = rows.map { row ->
+            row.copy(
+                values = row.values - columnId
+            )
+        }
+    }
+
     fun renameColumn(columnId: String, name: String) {
         columns = columns.map { column ->
             if (column.id == columnId) {
@@ -225,7 +247,8 @@ fun TableScreen(
                         onCellValueChange = ::updateCell,
                         onAddRowClick = ::addRow,
                         onAddColumnClick = ::addColumn,
-                        onDeleteRowClick = ::deleteRow
+                        onDeleteRowClick = ::deleteRow,
+                        onDeleteColumnClick = ::deleteColumn
                     )
                 }
             }

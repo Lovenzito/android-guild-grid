@@ -410,5 +410,36 @@ class TableRepository(
         }
     }
 
+    suspend fun deleteColumnFromTable(
+        tableId: String,
+        columnId: String
+    ) {
+        val now = System.currentTimeMillis()
+
+        database.withTransaction {
+            val activeColumns = columnDao.getColumnsByTableId(tableId)
+
+            require(activeColumns.any { column ->
+                column.id == columnId
+            }) {
+                "Column not found."
+            }
+
+            require(activeColumns.size > 1) {
+                "A table must have at least one column."
+            }
+
+            columnDao.softDeleteColumn(
+                columnId = columnId,
+                deletedAt = now
+            )
+
+            tableDao.touchTable(
+                tableId = tableId,
+                updatedAt = now
+            )
+        }
+    }
+
 
 }
