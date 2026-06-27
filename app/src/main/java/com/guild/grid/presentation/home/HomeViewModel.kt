@@ -69,7 +69,7 @@ private fun String.toTemplateLabel(): String {
 
 private fun String.toSummary(): String {
     return when (this) {
-        "blank" -> "Tabela em branco"
+        "blank" -> "Personalizado"
         "quick_note" -> "Nota rápida"
         "checklist" -> "Lista com itens marcáveis"
         "shopping" -> "Item, quantidade e categoria"

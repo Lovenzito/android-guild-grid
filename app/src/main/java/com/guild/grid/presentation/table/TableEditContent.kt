@@ -85,8 +85,14 @@ fun TableEditContent(
                 val canDeleteColumns = columns.size > 1
 
                 columns.forEach { column ->
+                    val columnWidth = if (column.type == "boolean") {
+                        128.dp
+                    } else {
+                        160.dp
+                    }
+
                     Column(
-                        modifier = Modifier.width(160.dp),
+                        modifier = Modifier.width(columnWidth),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         OutlinedTextField(
@@ -161,7 +167,7 @@ fun TableEditContent(
 
                         if (column.type == "boolean") {
                             Row(
-                                modifier = Modifier.width(160.dp),
+                                modifier = Modifier.width(112.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Checkbox(

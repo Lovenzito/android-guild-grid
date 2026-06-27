@@ -35,8 +35,14 @@ fun CompactTableViewContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 columns.forEach { column ->
+                    val columnWidth = if (column.type == "boolean") {
+                        96.dp
+                    } else {
+                        150.dp
+                    }
+
                     Text(
-                        modifier = Modifier.width(150.dp),
+                        modifier = Modifier.width(columnWidth),
                         text = column.name,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
@@ -55,8 +61,14 @@ fun CompactTableViewContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 columns.forEach { column ->
+                    val columnWidth = if (column.type == "boolean") {
+                        96.dp
+                    } else {
+                        150.dp
+                    }
+
                     Card(
-                        modifier = Modifier.width(150.dp)
+                        modifier = Modifier.width(columnWidth)
                     ) {
                         if (column.type == "boolean") {
                             Row(

@@ -401,27 +401,26 @@ private fun TableHeader(
             },
             onBackClick = onBackClick,
             action = {
-                GuildPrimaryButton(
-                    text = if (mode == TableScreenMode.VIEW) {
-                        "Editar"
-                    } else {
-                        "Feito"
-                    },
-                    onClick = if (mode == TableScreenMode.VIEW) {
-                        onEditClick
-                    } else {
-                        onDoneClick
-                    }
-                )
+                if (mode == TableScreenMode.VIEW) {
+                    GuildPrimaryButton(
+                        text = "Editar",
+                        onClick = onEditClick
+                    )
+                } else {
+                    GuildSecondaryButton(
+                        text = "Renomear",
+                        onClick = onRenameClick
+                    )
+                }
             }
         )
 
         if (mode == TableScreenMode.EDIT) {
             Spacer(modifier = Modifier.height(12.dp))
 
-            GuildSecondaryButton(
-                text = "Renomear tabela",
-                onClick = onRenameClick
+            GuildPrimaryButton(
+                text = "Feito",
+                onClick = onDoneClick
             )
         }
     }
