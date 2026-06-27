@@ -36,7 +36,8 @@ fun HomeScreen(
     ) {
         item {
             HomeHeader(
-                onCreateTableClick = onCreateTableClick
+                onCreateTableClick = onCreateTableClick,
+                showCreateButton = tables.isNotEmpty()
             )
         }
 
@@ -77,8 +78,9 @@ fun HomeScreen(
 
 @Composable
 private fun HomeHeader(
-    onCreateTableClick: () -> Unit
-) {
+    onCreateTableClick: () -> Unit,
+    showCreateButton: Boolean
+)  {
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -87,11 +89,13 @@ private fun HomeHeader(
             description = "Tabelas, listas e notas estruturadas. Offline, simples e rápido."
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        if (showCreateButton) {
+            Spacer(modifier = Modifier.height(20.dp))
 
-        GuildFullWidthPrimaryButton(
-            text = "+ Nova tabela",
-            onClick = onCreateTableClick
-        )
+            GuildFullWidthPrimaryButton(
+                text = "+ Nova tabela",
+                onClick = onCreateTableClick
+            )
+        }
     }
 }
