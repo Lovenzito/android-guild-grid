@@ -14,6 +14,11 @@ import com.guild.grid.presentation.components.GuildSectionTitle
 import com.guild.grid.presentation.components.GuildEmptyState
 import com.guild.grid.presentation.components.GuildTableCard
 import com.guild.grid.presentation.components.GuildScreenHeader
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.guild.grid.presentation.components.GuildConfirmDialog
 
 data class HomeTableItem(
     val id: String,
@@ -31,6 +36,30 @@ fun HomeScreen(
     onDeleteTableClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    var tablePendingDeletion by remember {
+        mutableStateOf<HomeTableItem?>(null)
+    }
+
+    val pendingTable = tablePendingDeletion
+
+    if (pendingTable != null) {
+        GuildConfirmDialog(
+            title = "Excluir tabela?",
+            message = "A tabela \"${pendingTable.name}\" será removida da Home. Esta ação poderá ser melhorada depois com lixeira e restauração.",
+            confirmText = "Excluir",
+            dismissText = "Cancelar",
+            isDestructive = true,
+            onConfirm = {
+                onDeleteTableClick(pendingTable.id)
+                tablePendingDeletion = null
+            },
+            onDismiss = {
+                tablePendingDeletion = null
+            }
+        )
+    }
+
     GuildScreen(
         modifier = modifier
     ) {
@@ -68,7 +97,7 @@ fun HomeScreen(
                         onTableClick(table.id)
                     },
                     onDeleteClick = {
-                        onDeleteTableClick(table.id)
+                        tablePendingDeletion = table
                     }
                 )
             }
