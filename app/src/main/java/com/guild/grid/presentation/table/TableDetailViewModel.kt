@@ -17,6 +17,7 @@ import com.guild.grid.domain.usecase.AddRowUseCase
 import com.guild.grid.domain.usecase.AddColumnUseCase
 import com.guild.grid.domain.usecase.DeleteRowUseCase
 import com.guild.grid.domain.usecase.DeleteColumnUseCase
+import com.guild.grid.domain.usecase.RenameTableUseCase
 
 data class TableDetailUiState(
     val isLoading: Boolean = true,
@@ -35,7 +36,8 @@ class TableDetailViewModel(
     private val addRowUseCase: AddRowUseCase,
     private val addColumnUseCase: AddColumnUseCase,
     private val deleteRowUseCase: DeleteRowUseCase,
-    private val deleteColumnUseCase: DeleteColumnUseCase
+    private val deleteColumnUseCase: DeleteColumnUseCase,
+    private val renameTableUseCase: RenameTableUseCase
 ) : ViewModel() {
 
     val uiState: StateFlow<TableDetailUiState> = combine(
@@ -129,6 +131,17 @@ class TableDetailViewModel(
                 deleteColumnUseCase(
                     tableId = tableId,
                     columnId = columnId
+                )
+            }
+        }
+    }
+
+    fun renameTable(name: String) {
+        viewModelScope.launch {
+            runCatching {
+                renameTableUseCase(
+                    tableId = tableId,
+                    name = name
                 )
             }
         }

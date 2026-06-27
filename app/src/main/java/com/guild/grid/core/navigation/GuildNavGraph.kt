@@ -157,6 +157,7 @@ fun GuildNavGraph(
                 onAddColumnRequest = tableDetailViewModel::addColumn,
                 onDeleteRowRequest = tableDetailViewModel::deleteRow,
                 onDeleteColumnRequest = tableDetailViewModel::deleteColumn,
+                onTableNameChange = tableDetailViewModel::renameTable,
                 onBackClick = {
                     navController.popBackStack()
                 }

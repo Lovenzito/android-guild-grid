@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.guild.grid.presentation.components.GuildPrimaryButton
 import com.guild.grid.presentation.components.GuildScreenHeader
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.OutlinedTextField
+import com.guild.grid.presentation.components.GuildSecondaryButton
+import com.guild.grid.presentation.components.GuildTextInputDialog
 
 enum class TableScreenMode {
     VIEW,
@@ -58,7 +63,8 @@ fun TableScreen(
     onAddRowRequest: (() -> Unit)? = null,
     onAddColumnRequest: (() -> Unit)? = null,
     onDeleteRowRequest: ((rowId: String) -> Unit)? = null,
-    onDeleteColumnRequest: ((columnId: String) -> Unit)? = null
+    onDeleteColumnRequest: ((columnId: String) -> Unit)? = null,
+    onTableNameChange: (String) -> Unit = {}
 ) {
     var mode by rememberSaveable(tableId) {
         mutableStateOf(TableScreenMode.VIEW)
@@ -81,6 +87,45 @@ fun TableScreen(
         ?: remember(tableId) {
             createMockTableName(tableId)
         }
+
+    var isRenameDialogVisible by rememberSaveable(tableId) {
+        mutableStateOf(false)
+    }
+
+    var renameDraft by rememberSaveable(tableId) {
+        mutableStateOf(tableName)
+    }
+
+    LaunchedEffect(tableId, tableName, isRenameDialogVisible) {
+        if (!isRenameDialogVisible) {
+            renameDraft = tableName
+        }
+    }
+
+    if (isRenameDialogVisible) {
+        GuildTextInputDialog(
+            title = "Renomear tabela",
+            label = "Nome da tabela",
+            value = renameDraft,
+            onValueChange = { value ->
+                renameDraft = value
+            },
+            confirmText = "Salvar",
+            confirmEnabled = renameDraft.trim().isNotEmpty(),
+            onConfirm = {
+                val trimmedName = renameDraft.trim()
+
+                if (trimmedName.isNotEmpty() && trimmedName != tableName) {
+                    onTableNameChange(trimmedName)
+                }
+
+                isRenameDialogVisible = false
+            },
+            onDismiss = {
+                isRenameDialogVisible = false
+            }
+        )
+    }
 
     val tableKind = remember(tableId, loadedTemplateKey) {
         createMockTableKind(loadedTemplateKey ?: tableId)
@@ -195,40 +240,78 @@ fun TableScreen(
                 .fillMaxSize()
                 .padding(horizontal = 20.dp, vertical = 24.dp)
         ) {
-            TableHeader(
-                tableName = tableName,
-                mode = mode,
-                onBackClick = onBackClick,
-                onEditClick = {
-                    mode = TableScreenMode.EDIT
-                },
-                onDoneClick = {
-                    mode = TableScreenMode.VIEW
+            when {
+                isLoading -> {
+                    TableHeader(
+                        tableName = tableName,
+                        mode = mode,
+                        onRenameClick = {
+                            renameDraft = tableName
+                            isRenameDialogVisible = true
+                        },
+                        onBackClick = onBackClick,
+                        onEditClick = {
+                            mode = TableScreenMode.EDIT
+                        },
+                        onDoneClick = {
+                            mode = TableScreenMode.VIEW
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Text(
+                        text = "Carregando tabela...",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
                 }
-            )
 
-            Spacer(modifier = Modifier.height(20.dp))
+                errorMessage != null -> {
+                    TableHeader(
+                        tableName = tableName,
+                        mode = mode,
+                        onRenameClick = {
+                            renameDraft = tableName
+                            isRenameDialogVisible = true
+                        },
+                        onBackClick = onBackClick,
+                        onEditClick = {
+                            mode = TableScreenMode.EDIT
+                        },
+                        onDoneClick = {
+                            mode = TableScreenMode.VIEW
+                        }
+                    )
 
-            if (isLoading) {
-                Text(
-                    text = "Carregando tabela...",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                return@Column
-            }
+                    Spacer(modifier = Modifier.height(20.dp))
 
-            if (errorMessage != null) {
-                Text(
-                    text = errorMessage,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error
-                )
-                return@Column
-            }
+                    Text(
+                        text = errorMessage,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
 
-            when (mode) {
-                TableScreenMode.VIEW -> {
+                mode == TableScreenMode.VIEW -> {
+                    TableHeader(
+                        tableName = tableName,
+                        mode = mode,
+                        onRenameClick = {
+                            renameDraft = tableName
+                            isRenameDialogVisible = true
+                        },
+                        onBackClick = onBackClick,
+                        onEditClick = {
+                            mode = TableScreenMode.EDIT
+                        },
+                        onDoneClick = {
+                            mode = TableScreenMode.VIEW
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
                     TableViewContent(
                         tableKind = tableKind,
                         columns = columns,
@@ -239,7 +322,7 @@ fun TableScreen(
                     )
                 }
 
-                TableScreenMode.EDIT -> {
+                mode == TableScreenMode.EDIT -> {
                     TableEditContent(
                         columns = columns,
                         rows = rows,
@@ -248,7 +331,24 @@ fun TableScreen(
                         onAddRowClick = ::addRow,
                         onAddColumnClick = ::addColumn,
                         onDeleteRowClick = ::deleteRow,
-                        onDeleteColumnClick = ::deleteColumn
+                        onDeleteColumnClick = ::deleteColumn,
+                        header = {
+                            TableHeader(
+                                tableName = tableName,
+                                mode = mode,
+                                onRenameClick = {
+                                    renameDraft = tableName
+                                    isRenameDialogVisible = true
+                                },
+                                onBackClick = onBackClick,
+                                onEditClick = {
+                                    mode = TableScreenMode.EDIT
+                                },
+                                onDoneClick = {
+                                    mode = TableScreenMode.VIEW
+                                }
+                            )
+                        }
                     )
                 }
             }
@@ -260,33 +360,47 @@ fun TableScreen(
 private fun TableHeader(
     tableName: String,
     mode: TableScreenMode,
+    onRenameClick: () -> Unit,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
     onDoneClick: () -> Unit
 ) {
-    GuildScreenHeader(
-        title = tableName,
-        description = if (mode == TableScreenMode.VIEW) {
-            "Modo visualização"
-        } else {
-            "Modo edição"
-        },
-        onBackClick = onBackClick,
-        action = {
-            GuildPrimaryButton(
-                text = if (mode == TableScreenMode.VIEW) {
-                    "Editar"
-                } else {
-                    "Feito"
-                },
-                onClick = if (mode == TableScreenMode.VIEW) {
-                    onEditClick
-                } else {
-                    onDoneClick
-                }
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        GuildScreenHeader(
+            title = tableName,
+            description = if (mode == TableScreenMode.VIEW) {
+                "Modo visualização"
+            } else {
+                "Modo edição"
+            },
+            onBackClick = onBackClick,
+            action = {
+                GuildPrimaryButton(
+                    text = if (mode == TableScreenMode.VIEW) {
+                        "Editar"
+                    } else {
+                        "Feito"
+                    },
+                    onClick = if (mode == TableScreenMode.VIEW) {
+                        onEditClick
+                    } else {
+                        onDoneClick
+                    }
+                )
+            }
+        )
+
+        if (mode == TableScreenMode.EDIT) {
+            Spacer(modifier = Modifier.height(12.dp))
+
+            GuildSecondaryButton(
+                text = "Renomear tabela",
+                onClick = onRenameClick
             )
         }
-    )
+    }
 }
 
 @Composable

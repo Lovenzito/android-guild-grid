@@ -30,7 +30,8 @@ fun TableEditContent(
     onAddRowClick: () -> Unit,
     onAddColumnClick: () -> Unit,
     onDeleteRowClick: (rowId: String) -> Unit,
-    onDeleteColumnClick: (columnId: String) -> Unit
+    onDeleteColumnClick: (columnId: String) -> Unit,
+    header: (@Composable () -> Unit)? = null
 ) {
     val horizontalScrollState = rememberScrollState()
 
@@ -38,6 +39,13 @@ fun TableEditContent(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+
+        if (header != null) {
+            item {
+                header()
+            }
+        }
+
         item {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
