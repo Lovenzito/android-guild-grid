@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import com.guild.grid.domain.usecase.RenameColumnUseCase
 import com.guild.grid.domain.usecase.AddRowUseCase
 import com.guild.grid.domain.usecase.AddColumnUseCase
+import com.guild.grid.domain.usecase.DeleteRowUseCase
 
 data class TableDetailUiState(
     val isLoading: Boolean = true,
@@ -31,7 +32,8 @@ class TableDetailViewModel(
     private val updateCellValueUseCase: UpdateCellValueUseCase,
     private val renameColumnUseCase: RenameColumnUseCase,
     private val addRowUseCase: AddRowUseCase,
-    private val addColumnUseCase: AddColumnUseCase
+    private val addColumnUseCase: AddColumnUseCase,
+    private val deleteRowUseCase: DeleteRowUseCase
 ) : ViewModel() {
 
     val uiState: StateFlow<TableDetailUiState> = combine(
@@ -104,6 +106,17 @@ class TableDetailViewModel(
         viewModelScope.launch {
             runCatching {
                 addColumnUseCase(tableId)
+            }
+        }
+    }
+
+    fun deleteRow(rowId: String) {
+        viewModelScope.launch {
+            runCatching {
+                deleteRowUseCase(
+                    tableId = tableId,
+                    rowId = rowId
+                )
             }
         }
     }

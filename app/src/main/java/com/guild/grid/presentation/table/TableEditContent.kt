@@ -28,7 +28,8 @@ fun TableEditContent(
     onColumnNameChange: (columnId: String, name: String) -> Unit,
     onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit,
     onAddRowClick: () -> Unit,
-    onAddColumnClick: () -> Unit
+    onAddColumnClick: () -> Unit,
+    onDeleteRowClick: (rowId: String) -> Unit
 ) {
     val horizontalScrollState = rememberScrollState()
 
@@ -97,12 +98,25 @@ fun TableEditContent(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = "Linha ${index + 1}",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Linha ${index + 1}",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    OutlinedButton(
+                        onClick = {
+                            onDeleteRowClick(row.id)
+                        }
+                    ) {
+                        Text(text = "Excluir linha")
+                    }
+                }
 
                 Row(
                     modifier = Modifier.horizontalScroll(horizontalScrollState),

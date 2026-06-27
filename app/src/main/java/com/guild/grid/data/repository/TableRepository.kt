@@ -391,5 +391,24 @@ class TableRepository(
         return columnId
     }
 
+    suspend fun deleteRowFromTable(
+        tableId: String,
+        rowId: String
+    ) {
+        val now = System.currentTimeMillis()
+
+        database.withTransaction {
+            rowDao.softDeleteRow(
+                rowId = rowId,
+                deletedAt = now
+            )
+
+            tableDao.touchTable(
+                tableId = tableId,
+                updatedAt = now
+            )
+        }
+    }
+
 
 }
