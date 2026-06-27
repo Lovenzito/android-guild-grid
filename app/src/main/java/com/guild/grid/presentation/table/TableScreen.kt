@@ -62,6 +62,7 @@ fun TableScreen(
     onColumnNameChange: (columnId: String, name: String) -> Unit = { _, _ -> },
     onAddRowRequest: (() -> Unit)? = null,
     onAddColumnRequest: (() -> Unit)? = null,
+    onAddBooleanColumnRequest: (() -> Unit)? = null,
     onDeleteRowRequest: ((rowId: String) -> Unit)? = null,
     onDeleteColumnRequest: ((columnId: String) -> Unit)? = null,
     onTableNameChange: (String) -> Unit = {}
@@ -183,6 +184,28 @@ fun TableScreen(
         rows = rows.map { row ->
             row.copy(
                 values = row.values + (newColumn.id to "")
+            )
+        }
+    }
+
+    fun addBooleanColumn() {
+        if (onAddBooleanColumnRequest != null) {
+            onAddBooleanColumnRequest()
+            return
+        }
+
+        val columnNumber = columns.size + 1
+        val newColumn = MockTableColumn(
+            id = "col-$columnNumber",
+            name = "Checkbox $columnNumber",
+            type = "boolean"
+        )
+
+        columns = columns + newColumn
+
+        rows = rows.map { row ->
+            row.copy(
+                values = row.values + (newColumn.id to "false")
             )
         }
     }
@@ -330,6 +353,7 @@ fun TableScreen(
                         onCellValueChange = ::updateCell,
                         onAddRowClick = ::addRow,
                         onAddColumnClick = ::addColumn,
+                        onAddBooleanColumnClick = ::addBooleanColumn,
                         onDeleteRowClick = ::deleteRow,
                         onDeleteColumnClick = ::deleteColumn,
                         header = {
@@ -438,7 +462,8 @@ private fun TableViewContent(
         MockTableKind.COMPACT_TABLE -> {
             CompactTableViewContent(
                 columns = columns,
-                rows = rows
+                rows = rows,
+                onBooleanCellToggle = onBooleanCellToggle
             )
         }
     }

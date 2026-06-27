@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Checkbox
+import androidx.compose.ui.Alignment
 
 @Composable
 fun TableEditContent(
@@ -29,6 +31,7 @@ fun TableEditContent(
     onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit,
     onAddRowClick: () -> Unit,
     onAddColumnClick: () -> Unit,
+    onAddBooleanColumnClick: () -> Unit,
     onDeleteRowClick: (rowId: String) -> Unit,
     onDeleteColumnClick: (columnId: String) -> Unit,
     header: (@Composable () -> Unit)? = null
@@ -48,6 +51,7 @@ fun TableEditContent(
 
         item {
             Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Button(onClick = onAddRowClick) {
@@ -56,6 +60,10 @@ fun TableEditContent(
 
                 OutlinedButton(onClick = onAddColumnClick) {
                     Text(text = "+ Coluna")
+                }
+
+                OutlinedButton(onClick = onAddBooleanColumnClick) {
+                    Text(text = "+ Checkbox")
                 }
             }
         }
@@ -151,17 +159,37 @@ fun TableEditContent(
                     columns.forEach { column ->
                         val value = row.values[column.id].orEmpty()
 
-                        OutlinedTextField(
-                            modifier = Modifier.width(160.dp),
-                            value = value,
-                            onValueChange = { newValue ->
-                                onCellValueChange(row.id, column.id, newValue)
-                            },
-                            label = {
-                                Text(text = column.name)
-                            },
-                            singleLine = true
-                        )
+                        if (column.type == "boolean") {
+                            Row(
+                                modifier = Modifier.width(160.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(
+                                    checked = value.equals("true", ignoreCase = true),
+                                    onCheckedChange = { checked ->
+                                        onCellValueChange(row.id, column.id, checked.toString())
+                                    }
+                                )
+
+                                Text(
+                                    text = column.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                            }
+                        } else {
+                            OutlinedTextField(
+                                modifier = Modifier.width(160.dp),
+                                value = value,
+                                onValueChange = { newValue ->
+                                    onCellValueChange(row.id, column.id, newValue)
+                                },
+                                label = {
+                                    Text(text = column.name)
+                                },
+                                singleLine = true
+                            )
+                        }
                     }
                 }
             }

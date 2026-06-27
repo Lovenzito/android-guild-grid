@@ -341,7 +341,10 @@ class TableRepository(
         return rowId
     }
 
-    suspend fun addColumnToTable(tableId: String): String {
+    suspend fun addColumnToTable(
+        tableId: String,
+        type: String = "text"
+    ): String {
         val now = System.currentTimeMillis()
 
         val columns = columnDao.getColumnsByTableId(tableId)
@@ -353,11 +356,21 @@ class TableRepository(
 
         val columnId = UUID.randomUUID().toString()
 
+        val columnName = when (type) {
+            "boolean" -> "Checkbox ${nextPosition + 1}"
+            else -> "Coluna ${nextPosition + 1}"
+        }
+
+        val defaultValue = when (type) {
+            "boolean" -> "false"
+            else -> ""
+        }
+
         val column = ColumnEntity(
             id = columnId,
             tableId = tableId,
-            name = "Coluna ${nextPosition + 1}",
-            type = "text",
+            name = columnName,
+            type = type,
             position = nextPosition,
             createdAt = now,
             updatedAt = now
@@ -369,7 +382,7 @@ class TableRepository(
                 tableId = tableId,
                 rowId = row.id,
                 columnId = columnId,
-                value = "",
+                value = defaultValue,
                 createdAt = now,
                 updatedAt = now
             )

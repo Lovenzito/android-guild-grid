@@ -114,6 +114,17 @@ class TableDetailViewModel(
         }
     }
 
+    fun addBooleanColumn() {
+        viewModelScope.launch {
+            runCatching {
+                addColumnUseCase(
+                    tableId = tableId,
+                    type = "boolean"
+                )
+            }
+        }
+    }
+
     fun deleteRow(rowId: String) {
         viewModelScope.launch {
             runCatching {

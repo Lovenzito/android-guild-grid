@@ -155,6 +155,7 @@ fun GuildNavGraph(
                 onColumnNameChange = tableDetailViewModel::renameColumn,
                 onAddRowRequest = tableDetailViewModel::addRow,
                 onAddColumnRequest = tableDetailViewModel::addColumn,
+                onAddBooleanColumnRequest = tableDetailViewModel::addBooleanColumn,
                 onDeleteRowRequest = tableDetailViewModel::deleteRow,
                 onDeleteColumnRequest = tableDetailViewModel::deleteColumn,
                 onTableNameChange = tableDetailViewModel::renameTable,

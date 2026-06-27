@@ -15,11 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Checkbox
+import androidx.compose.ui.Alignment
 
 @Composable
 fun CompactTableViewContent(
     columns: List<MockTableColumn>,
-    rows: List<MockTableRow>
+    rows: List<MockTableRow>,
+    onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit = { _, _, _ -> }
 ) {
     val horizontalScrollState = rememberScrollState()
 
@@ -55,14 +58,30 @@ fun CompactTableViewContent(
                     Card(
                         modifier = Modifier.width(150.dp)
                     ) {
-                        Text(
-                            modifier = Modifier.padding(16.dp),
-                            text = row.values[column.id]
-                                .orEmpty()
-                                .ifBlank { "—" },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        if (column.type == "boolean") {
+                            Row(
+                                modifier = Modifier.padding(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(
+                                    checked = row.values[column.id]
+                                        .orEmpty()
+                                        .equals("true", ignoreCase = true),
+                                    onCheckedChange = { checked ->
+                                        onBooleanCellToggle(row.id, column.id, checked)
+                                    }
+                                )
+                            }
+                        } else {
+                            Text(
+                                modifier = Modifier.padding(16.dp),
+                                text = row.values[column.id]
+                                    .orEmpty()
+                                    .ifBlank { "—" },
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 }
             }
