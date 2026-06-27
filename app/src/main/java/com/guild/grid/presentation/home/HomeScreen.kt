@@ -28,6 +28,7 @@ fun HomeScreen(
     tables: List<HomeTableItem>,
     onCreateTableClick: () -> Unit,
     onTableClick: (String) -> Unit,
+    onDeleteTableClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     GuildScreen(
@@ -64,6 +65,9 @@ fun HomeScreen(
                     updatedLabel = table.updatedLabel,
                     onClick = {
                         onTableClick(table.id)
+                    },
+                    onDeleteClick = {
+                        onDeleteTableClick(table.id)
                     }
                 )
             }

@@ -87,4 +87,18 @@ interface TableDao {
         tableId: String,
         updatedAt: Long
     )
+
+    @Query(
+        """
+    UPDATE tables
+    SET deletedAt = :deletedAt,
+        updatedAt = :deletedAt
+    WHERE id = :tableId
+    AND deletedAt IS NULL
+    """
+    )
+    suspend fun softDeleteTable(
+        tableId: String,
+        deletedAt: Long
+    )
 }

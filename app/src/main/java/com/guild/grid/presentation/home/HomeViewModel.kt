@@ -8,13 +8,16 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import com.guild.grid.domain.usecase.DeleteTableUseCase
+import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val tables: List<HomeTableItem> = emptyList()
 )
 
 class HomeViewModel(
-    tableRepository: TableRepository
+    tableRepository: TableRepository,
+    private val deleteTableUseCase: DeleteTableUseCase
 ) : ViewModel() {
 
     val uiState: StateFlow<HomeUiState> = tableRepository
@@ -31,6 +34,14 @@ class HomeViewModel(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = HomeUiState()
         )
+
+    fun deleteTable(tableId: String) {
+        viewModelScope.launch {
+            runCatching {
+                deleteTableUseCase(tableId)
+            }
+        }
+    }
 }
 
 private fun TableEntity.toHomeTableItem(): HomeTableItem {

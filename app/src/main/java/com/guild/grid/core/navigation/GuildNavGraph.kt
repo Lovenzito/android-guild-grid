@@ -69,7 +69,8 @@ fun GuildNavGraph(
                 },
                 onTableClick = { tableId ->
                     navController.navigate(GuildRoutes.tableDetail(tableId))
-                }
+                },
+                onDeleteTableClick = homeViewModel::deleteTable
             )
         }
 

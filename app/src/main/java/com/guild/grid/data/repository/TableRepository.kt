@@ -441,5 +441,14 @@ class TableRepository(
         }
     }
 
+    suspend fun deleteTable(tableId: String) {
+        val now = System.currentTimeMillis()
+
+        tableDao.softDeleteTable(
+            tableId = tableId,
+            deletedAt = now
+        )
+    }
+
 
 }

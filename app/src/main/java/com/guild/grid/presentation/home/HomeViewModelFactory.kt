@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.guild.grid.data.local.database.GuildGridDatabaseProvider
 import com.guild.grid.data.repository.TableRepository
+import com.guild.grid.domain.usecase.DeleteTableUseCase
 
 class HomeViewModelFactory(
     private val context: Context
@@ -19,9 +20,11 @@ class HomeViewModelFactory(
         if (modelClass.isAssignableFrom(HomeViewModel::class.java)) {
             val database = GuildGridDatabaseProvider.getDatabase(context.applicationContext)
             val tableRepository = TableRepository(database)
+            val deleteTableUseCase = DeleteTableUseCase(tableRepository)
 
             return HomeViewModel(
-                tableRepository = tableRepository
+                tableRepository = tableRepository,
+                deleteTableUseCase = deleteTableUseCase
             ) as T
         }
 
