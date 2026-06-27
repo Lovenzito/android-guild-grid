@@ -9,6 +9,12 @@ import kotlinx.coroutines.flow.Flow
 import androidx.room.withTransaction
 import java.util.UUID
 
+data class TableColumnSpec(
+    val name: String,
+    val type: String = "text",
+    val defaultValue: String = ""
+)
+
 class TableRepository(
     private val database: GuildGridDatabase
 ) {
@@ -34,57 +40,13 @@ class TableRepository(
     }
 
     suspend fun createBlankTable(name: String): String {
-        val now = System.currentTimeMillis()
-
-        val tableId = UUID.randomUUID().toString()
-        val columnId = UUID.randomUUID().toString()
-        val rowId = UUID.randomUUID().toString()
-        val cellId = UUID.randomUUID().toString()
-
-        val table = TableEntity(
-            id = tableId,
+        return createTableWithColumns(
             name = name,
             templateKey = "blank",
-            createdAt = now,
-            updatedAt = now
+            columnSpecs = listOf(
+                TableColumnSpec(name = "Coluna 1")
+            )
         )
-
-        val column = ColumnEntity(
-            id = columnId,
-            tableId = tableId,
-            name = "Coluna 1",
-            type = "text",
-            position = 0,
-            createdAt = now,
-            updatedAt = now
-        )
-
-        val row = RowEntity(
-            id = rowId,
-            tableId = tableId,
-            position = 0,
-            createdAt = now,
-            updatedAt = now
-        )
-
-        val cell = CellEntity(
-            id = cellId,
-            tableId = tableId,
-            rowId = rowId,
-            columnId = columnId,
-            value = "",
-            createdAt = now,
-            updatedAt = now
-        )
-
-        database.withTransaction {
-            tableDao.insertTable(table)
-            columnDao.insertColumn(column)
-            rowDao.insertRow(row)
-            cellDao.insertCell(cell)
-        }
-
-        return tableId
     }
 
     suspend fun updateTable(table: TableEntity) {
@@ -463,5 +425,70 @@ class TableRepository(
         )
     }
 
+    suspend fun createTableWithColumns(
+        name: String,
+        templateKey: String,
+        columnSpecs: List<TableColumnSpec>
+    ): String {
+        require(columnSpecs.isNotEmpty()) {
+            "A table must have at least one column."
+        }
+
+        val now = System.currentTimeMillis()
+
+        val tableId = UUID.randomUUID().toString()
+        val rowId = UUID.randomUUID().toString()
+
+        val table = TableEntity(
+            id = tableId,
+            name = name,
+            templateKey = templateKey,
+            createdAt = now,
+            updatedAt = now
+        )
+
+        val columns = columnSpecs.mapIndexed { index, spec ->
+            ColumnEntity(
+                id = UUID.randomUUID().toString(),
+                tableId = tableId,
+                name = spec.name,
+                type = spec.type,
+                position = index,
+                createdAt = now,
+                updatedAt = now
+            )
+        }
+
+        val row = RowEntity(
+            id = rowId,
+            tableId = tableId,
+            position = 0,
+            createdAt = now,
+            updatedAt = now
+        )
+
+        val cells = columns.mapIndexed { index, column ->
+            val spec = columnSpecs[index]
+
+            CellEntity(
+                id = UUID.randomUUID().toString(),
+                tableId = tableId,
+                rowId = rowId,
+                columnId = column.id,
+                value = spec.defaultValue,
+                createdAt = now,
+                updatedAt = now
+            )
+        }
+
+        database.withTransaction {
+            tableDao.insertTable(table)
+            columnDao.insertColumns(columns)
+            rowDao.insertRow(row)
+            cellDao.insertCells(cells)
+        }
+
+        return tableId
+    }
 
 }

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.guild.grid.data.local.database.GuildGridDatabaseProvider
 import com.guild.grid.data.repository.TableRepository
 import com.guild.grid.domain.usecase.CreateBlankTableUseCase
+import com.guild.grid.domain.usecase.CreateTableFromTemplateUseCase
 
 class CreateTableViewModelFactory(
     private val context: Context
@@ -21,9 +22,11 @@ class CreateTableViewModelFactory(
             val database = GuildGridDatabaseProvider.getDatabase(context.applicationContext)
             val tableRepository = TableRepository(database)
             val createBlankTableUseCase = CreateBlankTableUseCase(tableRepository)
+            val createTableFromTemplateUseCase = CreateTableFromTemplateUseCase(tableRepository)
 
             return CreateTableViewModel(
-                createBlankTableUseCase = createBlankTableUseCase
+                createBlankTableUseCase = createBlankTableUseCase,
+                createTableFromTemplateUseCase = createTableFromTemplateUseCase
             ) as T
         }
 

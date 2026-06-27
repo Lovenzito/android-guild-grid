@@ -110,8 +110,8 @@ fun GuildNavGraph(
                 onCreateBlankClick = {
                     createTableViewModel.createBlankTable()
                 },
-                onTemplateClick = { templateId, tableName ->
-                    navController.navigate(GuildRoutes.tableDetail("mock-$templateId-${tableName.toRouteSuffix()}"))
+                onTemplateClick = { templateId, _ ->
+                    createTableViewModel.createTableFromTemplate(templateId)
                 }
             )
         }

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.guild.grid.domain.usecase.CreateTableFromTemplateUseCase
 
 data class CreateTableUiState(
     val tableName: String = "",
@@ -20,7 +21,8 @@ data class CreateTableUiState(
 }
 
 class CreateTableViewModel(
-    private val createBlankTableUseCase: CreateBlankTableUseCase
+    private val createBlankTableUseCase: CreateBlankTableUseCase,
+    private val createTableFromTemplateUseCase: CreateTableFromTemplateUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CreateTableUiState())
@@ -87,6 +89,56 @@ class CreateTableViewModel(
             state.copy(
                 createdTableId = null
             )
+        }
+    }
+
+    fun createTableFromTemplate(templateKey: String) {
+        val currentState = _uiState.value
+
+        if (currentState.isCreating) {
+            return
+        }
+
+        val tableName = currentState.tableName.trim()
+
+        if (tableName.isEmpty()) {
+            _uiState.update { state ->
+                state.copy(
+                    errorMessage = "Informe um nome para criar a tabela."
+                )
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    isCreating = true,
+                    errorMessage = null,
+                    createdTableId = null
+                )
+            }
+
+            runCatching {
+                createTableFromTemplateUseCase(
+                    name = tableName,
+                    templateKey = templateKey
+                )
+            }.onSuccess { tableId ->
+                _uiState.update { state ->
+                    state.copy(
+                        isCreating = false,
+                        createdTableId = tableId
+                    )
+                }
+            }.onFailure { error ->
+                _uiState.update { state ->
+                    state.copy(
+                        isCreating = false,
+                        errorMessage = error.message ?: "Não foi possível criar a tabela."
+                    )
+                }
+            }
         }
     }
 }
