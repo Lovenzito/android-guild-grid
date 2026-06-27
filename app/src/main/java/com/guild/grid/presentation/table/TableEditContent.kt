@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Checkbox
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 
 @Composable
 fun TableEditContent(
@@ -34,7 +36,7 @@ fun TableEditContent(
     onAddBooleanColumnClick: () -> Unit,
     onDeleteRowClick: (rowId: String) -> Unit,
     onDeleteColumnClick: (columnId: String) -> Unit,
-    header: (@Composable () -> Unit)? = null
+    header: (@Composable () -> Unit)? = null,
 ) {
     val horizontalScrollState = rememberScrollState()
 
@@ -166,21 +168,18 @@ fun TableEditContent(
                         val value = row.values[column.id].orEmpty()
 
                         if (column.type == "boolean") {
-                            Row(
-                                modifier = Modifier.width(112.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                            Box(
+                                modifier = Modifier
+                                    .width(112.dp)
+                                    .height(64.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Checkbox(
+                                    modifier = Modifier.size(40.dp),
                                     checked = value.equals("true", ignoreCase = true),
                                     onCheckedChange = { checked ->
                                         onCellValueChange(row.id, column.id, checked.toString())
                                     }
-                                )
-
-                                Text(
-                                    text = column.name,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onBackground
                                 )
                             }
                         } else {

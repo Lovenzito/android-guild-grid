@@ -22,7 +22,7 @@ fun GuildTemplateCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    disabledMessage: String? = null
+    disabledMessage: String? = null,
 ) {
     Card(
         modifier = modifier
@@ -60,7 +60,7 @@ fun GuildTemplateCard(
                 color = MaterialTheme.colorScheme.primary
             )
 
-            if (!enabled && disabledMessage != null) {
+            if ((!enabled) && (disabledMessage != null)) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(

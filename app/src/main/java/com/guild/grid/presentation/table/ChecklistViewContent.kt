@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 fun ChecklistViewContent(
     columns: List<MockTableColumn>,
     rows: List<MockTableRow>,
-    onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit
+    onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit,
 ) {
     val booleanColumn = columns.firstOrNull { column ->
         column.type == "boolean"
@@ -29,10 +29,10 @@ fun ChecklistViewContent(
         column.type != "boolean"
     }
 
-    if (booleanColumn == null || textColumn == null) {
+    if ((booleanColumn == null) || (textColumn == null)) {
         CompactTableViewContent(
             columns = columns,
-            rows = rows
+            rows = rows,
         )
         return
     }

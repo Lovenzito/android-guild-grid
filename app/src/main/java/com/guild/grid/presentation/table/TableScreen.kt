@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import com.guild.grid.presentation.components.GuildPrimaryButton
 import com.guild.grid.presentation.components.GuildScreenHeader
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.material3.OutlinedTextField
 import com.guild.grid.presentation.components.GuildSecondaryButton
 import com.guild.grid.presentation.components.GuildTextInputDialog
 
@@ -39,12 +38,12 @@ private enum class MockTableKind {
 data class MockTableColumn(
     val id: String,
     val name: String,
-    val type: String = "text"
+    val type: String = "text",
 )
 
 data class MockTableRow(
     val id: String,
-    val values: Map<String, String>
+    val values: Map<String, String>,
 )
 
 @Composable
@@ -65,7 +64,7 @@ fun TableScreen(
     onAddBooleanColumnRequest: (() -> Unit)? = null,
     onDeleteRowRequest: ((rowId: String) -> Unit)? = null,
     onDeleteColumnRequest: ((columnId: String) -> Unit)? = null,
-    onTableNameChange: (String) -> Unit = {}
+    onTableNameChange: (String) -> Unit = {},
 ) {
     var mode by rememberSaveable(tableId) {
         mutableStateOf(TableScreenMode.VIEW)
@@ -73,13 +72,13 @@ fun TableScreen(
 
     var columns by remember(tableId, loadedColumns) {
         mutableStateOf(
-            loadedColumns ?: createMockColumns(tableId)
+            loadedColumns ?: createMockColumns(tableId),
         )
     }
 
     var rows by remember(tableId, loadedRows) {
         mutableStateOf(
-            loadedRows ?: createMockRows(tableId)
+            loadedRows ?: createMockRows(tableId),
         )
     }
 
@@ -90,7 +89,7 @@ fun TableScreen(
         }
 
     var isRenameDialogVisible by rememberSaveable(tableId) {
-        mutableStateOf(false)
+        mutableStateOf(value = false)
     }
 
     var renameDraft by rememberSaveable(tableId) {
@@ -116,7 +115,7 @@ fun TableScreen(
             onConfirm = {
                 val trimmedName = renameDraft.trim()
 
-                if (trimmedName.isNotEmpty() && trimmedName != tableName) {
+                if ((trimmedName.isNotEmpty()) && (trimmedName != tableName)) {
                     onTableNameChange(trimmedName)
                 }
 
@@ -130,6 +129,13 @@ fun TableScreen(
 
     val tableKind = remember(tableId, loadedTemplateKey) {
         createMockTableKind(loadedTemplateKey ?: tableId)
+    }
+
+    val resolvedTableKind = remember(tableKind, columns) {
+        resolveTableKind(
+            originalKind = tableKind,
+            columns = columns
+        )
     }
 
     BackHandler(enabled = mode == TableScreenMode.EDIT) {
@@ -159,12 +165,10 @@ fun TableScreen(
         val rowNumber = rows.size + 1
         val newRow = MockTableRow(
             id = "row-$rowNumber",
-            values = columns.associate { column ->
-                column.id to ""
-            }
+            values = columns.associateBy({ it.id }) { "" },
         )
 
-        rows = rows + newRow
+        rows += newRow
     }
 
     fun addColumn() {
@@ -179,7 +183,7 @@ fun TableScreen(
             name = "Coluna $columnNumber"
         )
 
-        columns = columns + newColumn
+        columns += newColumn
 
         rows = rows.map { row ->
             row.copy(
@@ -201,7 +205,7 @@ fun TableScreen(
             type = "boolean"
         )
 
-        columns = columns + newColumn
+        columns += newColumn
 
         rows = rows.map { row ->
             row.copy(
@@ -275,11 +279,10 @@ fun TableScreen(
                         onBackClick = onBackClick,
                         onEditClick = {
                             mode = TableScreenMode.EDIT
-                        },
-                        onDoneClick = {
-                            mode = TableScreenMode.VIEW
                         }
-                    )
+                    ) {
+                        mode = TableScreenMode.VIEW
+                    }
 
                     Spacer(modifier = Modifier.height(20.dp))
 
@@ -301,11 +304,10 @@ fun TableScreen(
                         onBackClick = onBackClick,
                         onEditClick = {
                             mode = TableScreenMode.EDIT
-                        },
-                        onDoneClick = {
-                            mode = TableScreenMode.VIEW
                         }
-                    )
+                    ) {
+                        mode = TableScreenMode.VIEW
+                    }
 
                     Spacer(modifier = Modifier.height(20.dp))
 
@@ -327,22 +329,20 @@ fun TableScreen(
                         onBackClick = onBackClick,
                         onEditClick = {
                             mode = TableScreenMode.EDIT
-                        },
-                        onDoneClick = {
-                            mode = TableScreenMode.VIEW
                         }
-                    )
+                    ) {
+                        mode = TableScreenMode.VIEW
+                    }
 
                     Spacer(modifier = Modifier.height(20.dp))
 
                     TableViewContent(
-                        tableKind = tableKind,
+                        tableKind = resolvedTableKind,
                         columns = columns,
                         rows = rows,
-                        onBooleanCellToggle = { rowId, columnId, checked ->
-                            updateCell(rowId, columnId, checked.toString())
-                        }
-                    )
+                    ) { rowId, columnId, checked ->
+                        updateCell(rowId, columnId, checked.toString())
+                    }
                 }
 
                 mode == TableScreenMode.EDIT -> {
@@ -367,11 +367,10 @@ fun TableScreen(
                                 onBackClick = onBackClick,
                                 onEditClick = {
                                     mode = TableScreenMode.EDIT
-                                },
-                                onDoneClick = {
-                                    mode = TableScreenMode.VIEW
                                 }
-                            )
+                            ) {
+                                mode = TableScreenMode.VIEW
+                            }
                         }
                     )
                 }
@@ -387,10 +386,10 @@ private fun TableHeader(
     onRenameClick: () -> Unit,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
-    onDoneClick: () -> Unit
+    onDoneClick: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
     ) {
         GuildScreenHeader(
             title = tableName,
@@ -404,7 +403,7 @@ private fun TableHeader(
                 if (mode == TableScreenMode.EDIT) {
                     GuildSecondaryButton(
                         text = "Renomear",
-                        onClick = onRenameClick
+                        onClick = onRenameClick,
                     )
                 }
             }
@@ -422,7 +421,7 @@ private fun TableHeader(
                 onEditClick
             } else {
                 onDoneClick
-            }
+            },
         )
     }
 }
@@ -432,7 +431,7 @@ private fun TableViewContent(
     tableKind: MockTableKind,
     columns: List<MockTableColumn>,
     rows: List<MockTableRow>,
-    onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit
+    onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit,
 ) {
     if (rows.isEmpty()) {
         Text(
@@ -448,14 +447,14 @@ private fun TableViewContent(
             ChecklistViewContent(
                 columns = columns,
                 rows = rows,
-                onBooleanCellToggle = onBooleanCellToggle
+                onBooleanCellToggle = onBooleanCellToggle,
             )
         }
 
         MockTableKind.QUICK_NOTE -> {
             QuickNoteViewContent(
                 columns = columns,
-                rows = rows
+                rows = rows,
             )
         }
 
@@ -463,7 +462,7 @@ private fun TableViewContent(
             CompactTableViewContent(
                 columns = columns,
                 rows = rows,
-                onBooleanCellToggle = onBooleanCellToggle
+                onBooleanCellToggle = onBooleanCellToggle,
             )
         }
     }
@@ -493,37 +492,37 @@ private fun createMockColumns(tableId: String): List<MockTableColumn> {
     return when {
         "checklist" in tableId -> listOf(
             MockTableColumn(id = "done", name = "Feito", type = "boolean"),
-            MockTableColumn(id = "item", name = "Item")
+            MockTableColumn(id = "item", name = "Item"),
         )
 
         "shopping" in tableId -> listOf(
             MockTableColumn(id = "item", name = "Item"),
             MockTableColumn(id = "qty", name = "Qtd"),
-            MockTableColumn(id = "category", name = "Categoria")
+            MockTableColumn(id = "category", name = "Categoria"),
         )
 
         "inventory" in tableId -> listOf(
             MockTableColumn(id = "item", name = "Item"),
             MockTableColumn(id = "qty", name = "Qtd"),
-            MockTableColumn(id = "location", name = "Local")
+            MockTableColumn(id = "location", name = "Local"),
         )
 
         "finance" in tableId -> listOf(
             MockTableColumn(id = "date", name = "Data"),
             MockTableColumn(id = "description", name = "Descrição"),
             MockTableColumn(id = "type", name = "Tipo"),
-            MockTableColumn(id = "value", name = "Valor")
+            MockTableColumn(id = "value", name = "Valor"),
         )
 
         "stock" in tableId -> listOf(
             MockTableColumn(id = "product", name = "Produto"),
             MockTableColumn(id = "qty", name = "Qtd"),
             MockTableColumn(id = "location", name = "Local"),
-            MockTableColumn(id = "status", name = "Status")
+            MockTableColumn(id = "status", name = "Status"),
         )
 
         else -> listOf(
-            MockTableColumn(id = "content", name = "Conteúdo")
+            MockTableColumn(id = "content", name = "Conteúdo"),
         )
     }
 }
@@ -535,23 +534,23 @@ private fun createMockRows(tableId: String): List<MockTableRow> {
                 id = "row-1",
                 values = mapOf(
                     "done" to "false",
-                    "item" to "Separar documentos"
-                )
+                    "item" to "Separar documentos",
+                ),
             ),
             MockTableRow(
                 id = "row-2",
                 values = mapOf(
                     "done" to "true",
-                    "item" to "Carregar celular"
-                )
+                    "item" to "Carregar celular",
+                ),
             ),
             MockTableRow(
                 id = "row-3",
                 values = mapOf(
                     "done" to "false",
-                    "item" to "Conferir mala"
-                )
-            )
+                    "item" to "Conferir mala",
+                ),
+            ),
         )
 
         "shopping" in tableId -> listOf(
@@ -560,17 +559,17 @@ private fun createMockRows(tableId: String): List<MockTableRow> {
                 values = mapOf(
                     "item" to "Arroz",
                     "qty" to "2",
-                    "category" to "Mercado"
-                )
+                    "category" to "Mercado",
+                ),
             ),
             MockTableRow(
                 id = "row-2",
                 values = mapOf(
                     "item" to "Café",
                     "qty" to "1",
-                    "category" to "Cozinha"
-                )
-            )
+                    "category" to "Cozinha",
+                ),
+            ),
         )
 
         "inventory" in tableId -> listOf(
@@ -579,26 +578,57 @@ private fun createMockRows(tableId: String): List<MockTableRow> {
                 values = mapOf(
                     "item" to "Extensão elétrica",
                     "qty" to "3",
-                    "location" to "Oficina"
-                )
+                    "location" to "Oficina",
+                ),
             ),
             MockTableRow(
                 id = "row-2",
                 values = mapOf(
                     "item" to "Caixa de ferramentas",
                     "qty" to "1",
-                    "location" to "Garagem"
-                )
-            )
+                    "location" to "Garagem",
+                ),
+            ),
         )
 
         else -> listOf(
             MockTableRow(
                 id = "row-1",
                 values = mapOf(
-                    "content" to "Primeira anotação"
-                )
-            )
+                    "content" to "Primeira anotação",
+                ),
+            ),
         )
+    }
+}
+
+private fun resolveTableKind(
+    originalKind: MockTableKind,
+    columns: List<MockTableColumn>,
+): MockTableKind {
+    if (originalKind == MockTableKind.CHECKLIST) {
+        return MockTableKind.CHECKLIST
+    }
+
+    if (originalKind == MockTableKind.QUICK_NOTE) {
+        return MockTableKind.QUICK_NOTE
+    }
+
+    val booleanColumns = columns.count { column ->
+        column.type == "boolean"
+    }
+
+    val textColumns = columns.count { column ->
+        column.type != "boolean"
+    }
+
+    val canRenderAsChecklist = (columns.size == 2) &&
+            (booleanColumns == 1) &&
+            (textColumns == 1)
+
+    return if (canRenderAsChecklist) {
+        MockTableKind.CHECKLIST
+    } else {
+        originalKind
     }
 }

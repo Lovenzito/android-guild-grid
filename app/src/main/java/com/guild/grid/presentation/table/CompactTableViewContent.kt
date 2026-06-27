@@ -2,8 +2,12 @@ package com.guild.grid.presentation.table
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,9 +26,10 @@ import androidx.compose.ui.Alignment
 fun CompactTableViewContent(
     columns: List<MockTableColumn>,
     rows: List<MockTableRow>,
-    onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit = { _, _, _ -> }
+    onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit = { _, _, _ -> },
 ) {
     val horizontalScrollState = rememberScrollState()
+    val cellHeight = 64.dp
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -68,14 +73,17 @@ fun CompactTableViewContent(
                     }
 
                     Card(
-                        modifier = Modifier.width(columnWidth)
+                        modifier = Modifier
+                            .width(columnWidth)
+                            .height(cellHeight)
                     ) {
                         if (column.type == "boolean") {
-                            Row(
-                                modifier = Modifier.padding(8.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Checkbox(
+                                    modifier = Modifier.size(40.dp),
                                     checked = row.values[column.id]
                                         .orEmpty()
                                         .equals("true", ignoreCase = true),
@@ -85,14 +93,20 @@ fun CompactTableViewContent(
                                 )
                             }
                         } else {
-                            Text(
-                                modifier = Modifier.padding(16.dp),
-                                text = row.values[column.id]
-                                    .orEmpty()
-                                    .ifBlank { "—" },
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                Text(
+                                    text = row.values[column.id]
+                                        .orEmpty()
+                                        .ifBlank { "—" },
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                         }
                     }
                 }

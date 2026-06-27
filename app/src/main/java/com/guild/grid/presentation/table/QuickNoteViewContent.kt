@@ -15,12 +15,12 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun QuickNoteViewContent(
     columns: List<MockTableColumn>,
-    rows: List<MockTableRow>
+    rows: List<MockTableRow>,
 ) {
     val contentColumn = columns.firstOrNull()
 
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(
             items = rows,
