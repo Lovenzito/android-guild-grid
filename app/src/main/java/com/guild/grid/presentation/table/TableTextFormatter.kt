@@ -3,7 +3,7 @@ package com.guild.grid.presentation.table
 fun formatTableAsPlainText(
     tableName: String,
     columns: List<MockTableColumn>,
-    rows: List<MockTableRow>
+    rows: List<MockTableRow>,
 ): String {
     val title = tableName.ifBlank {
         "Tabela"
@@ -37,7 +37,7 @@ fun formatTableAsPlainText(
 }
 
 private fun canFormatAsChecklist(
-    columns: List<MockTableColumn>
+    columns: List<MockTableColumn>,
 ): Boolean {
     val booleanColumns = columns.count { column ->
         column.type == "boolean"
@@ -55,7 +55,7 @@ private fun canFormatAsChecklist(
 private fun formatChecklistTable(
     tableName: String,
     columns: List<MockTableColumn>,
-    rows: List<MockTableRow>
+    rows: List<MockTableRow>,
 ): String {
     val booleanColumn = columns.first { column ->
         column.type == "boolean"
@@ -92,7 +92,7 @@ private fun formatChecklistTable(
 private fun formatCompactTable(
     tableName: String,
     columns: List<MockTableColumn>,
-    rows: List<MockTableRow>
+    rows: List<MockTableRow>,
 ): String {
     return buildString {
         appendLine(tableName)
@@ -125,7 +125,7 @@ private fun formatCompactTable(
 
 private fun formatCellValue(
     column: MockTableColumn,
-    value: String
+    value: String,
 ): String {
     if (column.type == "boolean") {
         return if (value.equals("true", ignoreCase = true)) {

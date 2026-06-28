@@ -1,6 +1,7 @@
 package com.guild.grid.presentation.table
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,7 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -99,6 +103,10 @@ fun TableScreen(
 
     var renameDraft by rememberSaveable(tableId) {
         mutableStateOf(tableName)
+    }
+
+    var menuExpanded by rememberSaveable(tableId) {
+        mutableStateOf(false)
     }
 
     val context = LocalContext.current
@@ -287,17 +295,28 @@ fun TableScreen(
                         onEditClick = {
                             mode = TableScreenMode.EDIT
                         },
-                        onShareClick = {
-                            TableShareHelper.shareTableAsText(
+                        onShareTxtClick = {
+                            TableShareHelper.shareTableAsTxt(
                                 context = context,
                                 tableName = tableName,
                                 columns = columns,
                                 rows = rows
                             )
-                        }
-                    ) {
-                        mode = TableScreenMode.VIEW
-                    }
+                        },
+                        onShareCsvClick = {
+                            TableShareHelper.shareTableAsCsv(
+                                context = context,
+                                tableName = tableName,
+                                columns = columns,
+                                rows = rows
+                            )
+                        },
+                        onDoneClick = {
+                            mode = TableScreenMode.VIEW
+                        },
+                        menuExpanded = menuExpanded,
+                        onMenuToggle = { expanded -> menuExpanded = expanded }
+                    )
 
                     Spacer(modifier = Modifier.height(20.dp))
 
@@ -320,17 +339,28 @@ fun TableScreen(
                         onEditClick = {
                             mode = TableScreenMode.EDIT
                         },
-                        onShareClick = {
-                            TableShareHelper.shareTableAsText(
+                        onShareTxtClick = {
+                            TableShareHelper.shareTableAsTxt(
                                 context = context,
                                 tableName = tableName,
                                 columns = columns,
                                 rows = rows
                             )
-                        }
-                    ) {
-                        mode = TableScreenMode.VIEW
-                    }
+                        },
+                        onShareCsvClick = {
+                            TableShareHelper.shareTableAsCsv(
+                                context = context,
+                                tableName = tableName,
+                                columns = columns,
+                                rows = rows
+                            )
+                        },
+                        onDoneClick = {
+                            mode = TableScreenMode.VIEW
+                        },
+                        menuExpanded = menuExpanded,
+                        onMenuToggle = { expanded -> menuExpanded = expanded }
+                    )
 
                     Spacer(modifier = Modifier.height(20.dp))
 
@@ -353,17 +383,28 @@ fun TableScreen(
                         onEditClick = {
                             mode = TableScreenMode.EDIT
                         },
-                        onShareClick = {
-                            TableShareHelper.shareTableAsText(
+                        onShareTxtClick = {
+                            TableShareHelper.shareTableAsTxt(
                                 context = context,
                                 tableName = tableName,
                                 columns = columns,
                                 rows = rows
                             )
-                        }
-                    ) {
-                        mode = TableScreenMode.VIEW
-                    }
+                        },
+                        onShareCsvClick = {
+                            TableShareHelper.shareTableAsCsv(
+                                context = context,
+                                tableName = tableName,
+                                columns = columns,
+                                rows = rows
+                            )
+                        },
+                        onDoneClick = {
+                            mode = TableScreenMode.VIEW
+                        },
+                        menuExpanded = menuExpanded,
+                        onMenuToggle = { expanded -> menuExpanded = expanded }
+                    )
 
                     Spacer(modifier = Modifier.height(20.dp))
 
@@ -399,17 +440,28 @@ fun TableScreen(
                                 onEditClick = {
                                     mode = TableScreenMode.EDIT
                                 },
-                                onShareClick = {
-                                    TableShareHelper.shareTableAsText(
+                                onShareTxtClick = {
+                                    TableShareHelper.shareTableAsTxt(
                                         context = context,
                                         tableName = tableName,
                                         columns = columns,
                                         rows = rows
                                     )
-                                }
-                            ) {
-                                mode = TableScreenMode.VIEW
-                            }
+                                },
+                                onShareCsvClick = {
+                                    TableShareHelper.shareTableAsCsv(
+                                        context = context,
+                                        tableName = tableName,
+                                        columns = columns,
+                                        rows = rows
+                                    )
+                                },
+                                onDoneClick = {
+                                    mode = TableScreenMode.VIEW
+                                },
+                                menuExpanded = menuExpanded,
+                                onMenuToggle = { expanded -> menuExpanded = expanded }
+                            )
                         }
                     )
                 }
@@ -425,8 +477,11 @@ private fun TableHeader(
     onRenameClick: () -> Unit,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
-    onShareClick: () -> Unit,
+    onShareTxtClick: () -> Unit,
+    onShareCsvClick: () -> Unit,
     onDoneClick: () -> Unit,
+    menuExpanded: Boolean,
+    onMenuToggle: (Boolean) -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -440,17 +495,40 @@ private fun TableHeader(
             },
             onBackClick = onBackClick,
             action = {
-                if (mode == TableScreenMode.EDIT) {
-                    GuildSecondaryButton(
-                        text = "Renomear",
-                        onClick = onRenameClick,
-                    )
-                } else {
-                    // Botão de compartilhamento no modo visualização
-                    IconButton(
-                        onClick = onShareClick,
-                    ) {
-                        Icon(Icons.Default.Share, contentDescription = "Compartilhar")
+                when {
+                    mode == TableScreenMode.EDIT -> {
+                        GuildSecondaryButton(
+                            text = "Renomear",
+                            onClick = onRenameClick,
+                        )
+                    }
+                    mode == TableScreenMode.VIEW -> {
+                        Box {
+                            IconButton(
+                                onClick = { onMenuToggle(!menuExpanded) }
+                            ) {
+                                Icon(Icons.Default.MoreVert, contentDescription = "Exportar")
+                            }
+                            DropdownMenu(
+                                expanded = menuExpanded,
+                                onDismissRequest = { onMenuToggle(false) }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Compartilhar como TXT") },
+                                    onClick = {
+                                        onShareTxtClick()
+                                        onMenuToggle(false)
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Compartilhar como CSV") },
+                                    onClick = {
+                                        onShareCsvClick()
+                                        onMenuToggle(false)
+                                    }
+                                )
+                            }
+                        }
                     }
                 }
             }
