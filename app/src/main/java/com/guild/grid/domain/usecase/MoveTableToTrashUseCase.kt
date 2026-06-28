@@ -2,7 +2,7 @@ package com.guild.grid.domain.usecase
 
 import com.guild.grid.data.repository.TableRepository
 
-class DeleteTableUseCase(
+class MoveTableToTrashUseCase(
     private val tableRepository: TableRepository
 ) {
     suspend operator fun invoke(tableId: String) {
@@ -10,7 +10,7 @@ class DeleteTableUseCase(
             "Table id cannot be blank."
         }
 
-        tableRepository.deleteTable(
+        tableRepository.moveTableToTrash(
             tableId = tableId
         )
     }

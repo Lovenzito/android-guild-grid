@@ -41,20 +41,20 @@ fun HomeScreen(
     tables: List<HomeTableItem>,
     onCreateTableClick: () -> Unit,
     onTableClick: (String) -> Unit,
-    onDeleteTableClick: (String) -> Unit,
     onDuplicateTableClick: (String) -> Unit,
+    onMoveTableToTrashClick: (String) -> Unit,
     onFavoriteTableClick: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
 
-    var tablePendingDeletion by remember {
+    var tablePendingMoveToTrash by remember {
         mutableStateOf<HomeTableItem?>(null)
     }
     var searchQuery by rememberSaveable {
         mutableStateOf("")
     }
 
-    val pendingTable = tablePendingDeletion
+    val pendingTable = tablePendingMoveToTrash
     val normalizedSearchQuery = searchQuery.trim()
     val visibleTables = remember(tables, normalizedSearchQuery) {
         if (normalizedSearchQuery.isBlank()) {
@@ -82,17 +82,17 @@ fun HomeScreen(
 
     if (pendingTable != null) {
         GuildConfirmDialog(
-            title = "Excluir tabela?",
-            message = "A tabela \"${pendingTable.name}\" será removida da Home. Esta ação poderá ser melhorada depois com lixeira e restauração.",
-            confirmText = "Excluir",
+            title = "Mover para lixeira?",
+            message = "A tabela \"${pendingTable.name}\" sairá da Home e ficará separada das tabelas ativas.",
+            confirmText = "Mover",
             dismissText = "Cancelar",
             isDestructive = true,
             onConfirm = {
-                onDeleteTableClick(pendingTable.id)
-                tablePendingDeletion = null
+                onMoveTableToTrashClick(pendingTable.id)
+                tablePendingMoveToTrash = null
             },
             onDismiss = {
-                tablePendingDeletion = null
+                tablePendingMoveToTrash = null
             }
         )
     }
@@ -159,8 +159,8 @@ fun HomeScreen(
                         onTableClick = onTableClick,
                         onFavoriteTableClick = onFavoriteTableClick,
                         onDuplicateTableClick = onDuplicateTableClick,
-                        onDeleteTableClick = { table ->
-                            tablePendingDeletion = table
+                        onMoveTableToTrashClick = { table ->
+                            tablePendingMoveToTrash = table
                         }
                     )
                 }
@@ -175,8 +175,8 @@ fun HomeScreen(
                         onTableClick = onTableClick,
                         onFavoriteTableClick = onFavoriteTableClick,
                         onDuplicateTableClick = onDuplicateTableClick,
-                        onDeleteTableClick = { table ->
-                            tablePendingDeletion = table
+                        onMoveTableToTrashClick = { table ->
+                            tablePendingMoveToTrash = table
                         }
                     )
                 }
@@ -190,8 +190,8 @@ fun HomeScreen(
                     onTableClick = onTableClick,
                     onFavoriteTableClick = onFavoriteTableClick,
                     onDuplicateTableClick = onDuplicateTableClick,
-                    onDeleteTableClick = { table ->
-                        tablePendingDeletion = table
+                    onMoveTableToTrashClick = { table ->
+                        tablePendingMoveToTrash = table
                     }
                 )
             }
@@ -204,7 +204,7 @@ private fun LazyListScope.tableCardItems(
     onTableClick: (String) -> Unit,
     onFavoriteTableClick: (String, Boolean) -> Unit,
     onDuplicateTableClick: (String) -> Unit,
-    onDeleteTableClick: (HomeTableItem) -> Unit
+    onMoveTableToTrashClick: (HomeTableItem) -> Unit
 ) {
     items(
         items = tables,
@@ -225,8 +225,8 @@ private fun LazyListScope.tableCardItems(
             onDuplicateClick = {
                 onDuplicateTableClick(table.id)
             },
-            onDeleteClick = {
-                onDeleteTableClick(table)
+            onMoveToTrashClick = {
+                onMoveTableToTrashClick(table)
             }
         )
     }

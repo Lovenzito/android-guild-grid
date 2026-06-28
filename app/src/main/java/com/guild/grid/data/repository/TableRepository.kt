@@ -509,10 +509,10 @@ class TableRepository(
         }
     }
 
-    suspend fun deleteTable(tableId: String) {
+    suspend fun moveTableToTrash(tableId: String) {
         val now = System.currentTimeMillis()
 
-        tableDao.softDeleteTable(
+        tableDao.moveTableToTrash(
             tableId = tableId,
             deletedAt = now
         )

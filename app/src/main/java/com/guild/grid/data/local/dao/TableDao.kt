@@ -97,7 +97,7 @@ interface TableDao {
     AND deletedAt IS NULL
     """
     )
-    suspend fun softDeleteTable(
+    suspend fun moveTableToTrash(
         tableId: String,
         deletedAt: Long
     )

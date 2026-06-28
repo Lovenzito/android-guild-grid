@@ -42,12 +42,12 @@ fun GuildTableCard(
     modifier: Modifier = Modifier,
     onFavoriteClick: (() -> Unit)? = null,
     onDuplicateClick: (() -> Unit)? = null,
-    onDeleteClick: (() -> Unit)? = null
+    onMoveToTrashClick: (() -> Unit)? = null
 ) {
     var isMenuExpanded by remember {
         mutableStateOf(false)
     }
-    val hasMoreActions = onDuplicateClick != null || onDeleteClick != null
+    val hasMoreActions = onDuplicateClick != null || onMoveToTrashClick != null
 
     Card(
         modifier = modifier
@@ -142,17 +142,17 @@ fun GuildTableCard(
                                     )
                                 }
 
-                                if (onDeleteClick != null) {
+                                if (onMoveToTrashClick != null) {
                                     DropdownMenuItem(
                                         text = {
                                             Text(
-                                                text = "Excluir",
+                                                text = "Mover para lixeira",
                                                 color = MaterialTheme.colorScheme.error
                                             )
                                         },
                                         onClick = {
                                             isMenuExpanded = false
-                                            onDeleteClick()
+                                            onMoveToTrashClick()
                                         }
                                     )
                                 }

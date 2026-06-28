@@ -70,8 +70,8 @@ fun GuildNavGraph(
                 onTableClick = { tableId ->
                     navController.navigate(GuildRoutes.tableDetail(tableId))
                 },
-                onDeleteTableClick = homeViewModel::deleteTable,
                 onDuplicateTableClick = homeViewModel::duplicateTable,
+                onMoveTableToTrashClick = homeViewModel::moveTableToTrash,
                 onFavoriteTableClick = homeViewModel::setTableFavorite
             )
         }
