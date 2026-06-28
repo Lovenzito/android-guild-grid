@@ -39,6 +39,7 @@ fun HomeScreen(
     onCreateTableClick: () -> Unit,
     onTableClick: (String) -> Unit,
     onDeleteTableClick: (String) -> Unit,
+    onDuplicateTableClick: (String) -> Unit,
     onFavoriteTableClick: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -148,6 +149,7 @@ fun HomeScreen(
                         tables = favoriteTables,
                         onTableClick = onTableClick,
                         onFavoriteTableClick = onFavoriteTableClick,
+                        onDuplicateTableClick = onDuplicateTableClick,
                         onDeleteTableClick = { table ->
                             tablePendingDeletion = table
                         }
@@ -163,6 +165,7 @@ fun HomeScreen(
                         tables = recentTables,
                         onTableClick = onTableClick,
                         onFavoriteTableClick = onFavoriteTableClick,
+                        onDuplicateTableClick = onDuplicateTableClick,
                         onDeleteTableClick = { table ->
                             tablePendingDeletion = table
                         }
@@ -177,6 +180,7 @@ fun HomeScreen(
                     tables = recentTables,
                     onTableClick = onTableClick,
                     onFavoriteTableClick = onFavoriteTableClick,
+                    onDuplicateTableClick = onDuplicateTableClick,
                     onDeleteTableClick = { table ->
                         tablePendingDeletion = table
                     }
@@ -190,6 +194,7 @@ private fun LazyListScope.tableCardItems(
     tables: List<HomeTableItem>,
     onTableClick: (String) -> Unit,
     onFavoriteTableClick: (String, Boolean) -> Unit,
+    onDuplicateTableClick: (String) -> Unit,
     onDeleteTableClick: (HomeTableItem) -> Unit
 ) {
     items(
@@ -207,6 +212,9 @@ private fun LazyListScope.tableCardItems(
             },
             onFavoriteClick = {
                 onFavoriteTableClick(table.id, !table.isFavorite)
+            },
+            onDuplicateClick = {
+                onDuplicateTableClick(table.id)
             },
             onDeleteClick = {
                 onDeleteTableClick(table)

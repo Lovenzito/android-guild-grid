@@ -77,6 +77,95 @@ class TableRepository(
         )
     }
 
+    suspend fun duplicateTable(tableId: String): String {
+        val sourceTable = tableDao.getTableById(tableId)
+            ?: error("Table not found.")
+
+        require(sourceTable.deletedAt == null) {
+            "Deleted tables cannot be duplicated."
+        }
+
+        val sourceColumns = columnDao.getColumnsByTableId(tableId)
+        val sourceRows = rowDao.getRowsByTableId(tableId)
+        val sourceCells = cellDao.getCellsByTableId(tableId)
+
+        require(sourceColumns.isNotEmpty()) {
+            "A table must have at least one column."
+        }
+
+        val now = System.currentTimeMillis()
+        val duplicateTableId = UUID.randomUUID().toString()
+
+        val duplicateTable = TableEntity(
+            id = duplicateTableId,
+            name = "${sourceTable.name} (copia)",
+            templateKey = sourceTable.templateKey,
+            createdAt = now,
+            updatedAt = now,
+            deletedAt = null,
+            folderId = sourceTable.folderId,
+            isFavorite = false
+        )
+
+        val columnIdMap = sourceColumns.associate { column ->
+            column.id to UUID.randomUUID().toString()
+        }
+        val rowIdMap = sourceRows.associate { row ->
+            row.id to UUID.randomUUID().toString()
+        }
+
+        val duplicateColumns = sourceColumns.map { column ->
+            column.copy(
+                id = columnIdMap.getValue(column.id),
+                tableId = duplicateTableId,
+                createdAt = now,
+                updatedAt = now,
+                deletedAt = null
+            )
+        }
+        val duplicateRows = sourceRows.map { row ->
+            row.copy(
+                id = rowIdMap.getValue(row.id),
+                tableId = duplicateTableId,
+                createdAt = now,
+                updatedAt = now,
+                deletedAt = null
+            )
+        }
+        val duplicateCells = sourceCells.mapNotNull { cell ->
+            val duplicateRowId = rowIdMap[cell.rowId]
+            val duplicateColumnId = columnIdMap[cell.columnId]
+
+            if (duplicateRowId == null || duplicateColumnId == null) {
+                null
+            } else {
+                cell.copy(
+                    id = UUID.randomUUID().toString(),
+                    tableId = duplicateTableId,
+                    rowId = duplicateRowId,
+                    columnId = duplicateColumnId,
+                    createdAt = now,
+                    updatedAt = now
+                )
+            }
+        }
+
+        database.withTransaction {
+            tableDao.insertTable(duplicateTable)
+            columnDao.insertColumns(duplicateColumns)
+
+            if (duplicateRows.isNotEmpty()) {
+                rowDao.insertRows(duplicateRows)
+            }
+
+            if (duplicateCells.isNotEmpty()) {
+                cellDao.insertCells(duplicateCells)
+            }
+        }
+
+        return duplicateTableId
+    }
+
     fun observeColumnsByTableId(tableId: String): Flow<List<ColumnEntity>> {
         return columnDao.observeColumnsByTableId(tableId)
     }

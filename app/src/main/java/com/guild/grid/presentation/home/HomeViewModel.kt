@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import com.guild.grid.domain.usecase.DeleteTableUseCase
+import com.guild.grid.domain.usecase.DuplicateTableUseCase
 import com.guild.grid.domain.usecase.SetTableFavoriteUseCase
 import kotlinx.coroutines.launch
 
@@ -19,6 +20,7 @@ data class HomeUiState(
 class HomeViewModel(
     tableRepository: TableRepository,
     private val deleteTableUseCase: DeleteTableUseCase,
+    private val duplicateTableUseCase: DuplicateTableUseCase,
     private val setTableFavoriteUseCase: SetTableFavoriteUseCase
 ) : ViewModel() {
 
@@ -41,6 +43,14 @@ class HomeViewModel(
         viewModelScope.launch {
             runCatching {
                 deleteTableUseCase(tableId)
+            }
+        }
+    }
+
+    fun duplicateTable(tableId: String) {
+        viewModelScope.launch {
+            runCatching {
+                duplicateTableUseCase(tableId)
             }
         }
     }

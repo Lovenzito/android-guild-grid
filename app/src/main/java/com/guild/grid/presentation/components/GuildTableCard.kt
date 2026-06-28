@@ -32,6 +32,7 @@ fun GuildTableCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onFavoriteClick: (() -> Unit)? = null,
+    onDuplicateClick: (() -> Unit)? = null,
     onDeleteClick: (() -> Unit)? = null
 ) {
     Card(
@@ -113,11 +114,24 @@ fun GuildTableCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
-                if (onDeleteClick != null) {
-                    OutlinedButton(
-                        onClick = onDeleteClick
-                    ) {
-                        Text(text = "Excluir")
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (onDuplicateClick != null) {
+                        OutlinedButton(
+                            onClick = onDuplicateClick
+                        ) {
+                            Text(text = "Duplicar")
+                        }
+                    }
+
+                    if (onDeleteClick != null) {
+                        OutlinedButton(
+                            onClick = onDeleteClick
+                        ) {
+                            Text(text = "Excluir")
+                        }
                     }
                 }
             }
