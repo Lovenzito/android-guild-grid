@@ -18,9 +18,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -33,6 +36,11 @@ import com.guild.grid.presentation.components.GuildSecondaryButton
 import com.guild.grid.presentation.components.GuildTextInputDialog
 import androidx.annotation.RequiresApi
 import android.os.Build
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private const val TEXT_CELL_UPDATE_DEBOUNCE_MS = 600L
 
 enum class TableScreenMode {
     VIEW,
@@ -54,6 +62,12 @@ data class TableColumnUiModel(
 data class TableRowUiModel(
     val id: String,
     val values: Map<String, String>,
+)
+
+private data class PendingCellUpdate(
+    val rowId: String,
+    val columnId: String,
+    val value: String,
 )
 
 @Composable
@@ -111,6 +125,14 @@ fun TableScreen(
     }
 
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val currentOnCellValueChange by rememberUpdatedState(onCellValueChange)
+    val pendingTextCellUpdates = remember(tableId) {
+        mutableMapOf<String, PendingCellUpdate>()
+    }
+    val pendingTextCellJobs = remember(tableId) {
+        mutableMapOf<String, Job>()
+    }
 
     LaunchedEffect(tableId, tableName, isRenameDialogVisible) {
         if (!isRenameDialogVisible) {
@@ -154,8 +176,79 @@ fun TableScreen(
         )
     }
 
-    BackHandler(enabled = mode == TableScreenMode.EDIT) {
+    fun cellUpdateKey(rowId: String, columnId: String): String {
+        return "$rowId:$columnId"
+    }
+
+    fun flushPendingTextCellUpdates() {
+        pendingTextCellJobs.values.forEach { job ->
+            job.cancel()
+        }
+        pendingTextCellJobs.clear()
+
+        val pendingUpdates = pendingTextCellUpdates.values.toList()
+        pendingTextCellUpdates.clear()
+
+        pendingUpdates.forEach { update ->
+            currentOnCellValueChange(update.rowId, update.columnId, update.value)
+        }
+    }
+
+    fun scheduleTextCellUpdate(
+        rowId: String,
+        columnId: String,
+        value: String
+    ) {
+        val key = cellUpdateKey(rowId, columnId)
+
+        pendingTextCellUpdates[key] = PendingCellUpdate(
+            rowId = rowId,
+            columnId = columnId,
+            value = value
+        )
+
+        pendingTextCellJobs.remove(key)?.cancel()
+        pendingTextCellJobs[key] = coroutineScope.launch {
+            delay(TEXT_CELL_UPDATE_DEBOUNCE_MS)
+
+            val pendingUpdate = pendingTextCellUpdates.remove(key)
+            pendingTextCellJobs.remove(key)
+
+            if (pendingUpdate != null) {
+                currentOnCellValueChange(
+                    pendingUpdate.rowId,
+                    pendingUpdate.columnId,
+                    pendingUpdate.value
+                )
+            }
+        }
+    }
+
+    fun persistCellUpdate(
+        rowId: String,
+        columnId: String,
+        value: String
+    ) {
+        val key = cellUpdateKey(rowId, columnId)
+
+        pendingTextCellJobs.remove(key)?.cancel()
+        pendingTextCellUpdates.remove(key)
+        currentOnCellValueChange(rowId, columnId, value)
+    }
+
+    fun finishEditing() {
+        flushPendingTextCellUpdates()
         mode = TableScreenMode.VIEW
+    }
+
+    DisposableEffect(tableId) {
+        onDispose {
+            flushPendingTextCellUpdates()
+        }
+    }
+
+    BackHandler(enabled = mode == TableScreenMode.EDIT) {
+        finishEditing()
     }
 
     fun updateCell(rowId: String, columnId: String, value: String) {
@@ -169,10 +262,20 @@ fun TableScreen(
             }
         }
 
-        onCellValueChange(rowId, columnId, value)
+        val columnType = columns.firstOrNull { column ->
+            column.id == columnId
+        }?.type
+
+        if (columnType == "boolean") {
+            persistCellUpdate(rowId, columnId, value)
+        } else {
+            scheduleTextCellUpdate(rowId, columnId, value)
+        }
     }
 
     fun addRow() {
+        flushPendingTextCellUpdates()
+
         if (onAddRowRequest != null) {
             onAddRowRequest()
             return
@@ -188,6 +291,8 @@ fun TableScreen(
     }
 
     fun addColumn() {
+        flushPendingTextCellUpdates()
+
         if (onAddColumnRequest != null) {
             onAddColumnRequest()
             return
@@ -209,6 +314,8 @@ fun TableScreen(
     }
 
     fun addBooleanColumn() {
+        flushPendingTextCellUpdates()
+
         if (onAddBooleanColumnRequest != null) {
             onAddBooleanColumnRequest()
             return
@@ -231,6 +338,8 @@ fun TableScreen(
     }
 
     fun deleteRow(rowId: String) {
+        flushPendingTextCellUpdates()
+
         if (onDeleteRowRequest != null) {
             onDeleteRowRequest(rowId)
             return
@@ -242,6 +351,8 @@ fun TableScreen(
     }
 
     fun deleteColumn(columnId: String) {
+        flushPendingTextCellUpdates()
+
         if (columns.size <= 1) {
             return
         }
@@ -321,7 +432,7 @@ fun TableScreen(
                             )
                         },
                         onDoneClick = {
-                            mode = TableScreenMode.VIEW
+                            finishEditing()
                         },
                         menuExpanded = menuExpanded,
                         onMenuToggle = { expanded -> menuExpanded = expanded }
@@ -373,7 +484,7 @@ fun TableScreen(
                             )
                         },
                         onDoneClick = {
-                            mode = TableScreenMode.VIEW
+                            finishEditing()
                         },
                         menuExpanded = menuExpanded,
                         onMenuToggle = { expanded -> menuExpanded = expanded }
@@ -425,7 +536,7 @@ fun TableScreen(
                             )
                         },
                         onDoneClick = {
-                            mode = TableScreenMode.VIEW
+                            finishEditing()
                         },
                         menuExpanded = menuExpanded,
                         onMenuToggle = { expanded -> menuExpanded = expanded }
@@ -490,7 +601,7 @@ fun TableScreen(
                                     )
                                 },
                                 onDoneClick = {
-                                    mode = TableScreenMode.VIEW
+                                    finishEditing()
                                 },
                                 menuExpanded = menuExpanded,
                                 onMenuToggle = { expanded -> menuExpanded = expanded }
