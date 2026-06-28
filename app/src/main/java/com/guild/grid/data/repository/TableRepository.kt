@@ -373,6 +373,8 @@ class TableRepository(
         val now = System.currentTimeMillis()
 
         database.withTransaction {
+            cellDao.deleteCellsByRowId(rowId)
+
             rowDao.softDeleteRow(
                 rowId = rowId,
                 deletedAt = now
@@ -403,6 +405,8 @@ class TableRepository(
             require(activeColumns.size > 1) {
                 "A table must have at least one column."
             }
+
+            cellDao.deleteCellsByColumnId(columnId)
 
             columnDao.softDeleteColumn(
                 columnId = columnId,

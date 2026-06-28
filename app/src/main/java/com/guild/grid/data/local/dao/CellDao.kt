@@ -13,18 +13,34 @@ interface CellDao {
 
     @Query(
         """
-        SELECT *
+        SELECT table_cells.*
         FROM table_cells
-        WHERE tableId = :tableId
+        INNER JOIN table_rows
+            ON table_rows.id = table_cells.rowId
+        INNER JOIN table_columns
+            ON table_columns.id = table_cells.columnId
+        WHERE table_cells.tableId = :tableId
+        AND table_rows.deletedAt IS NULL
+        AND table_columns.deletedAt IS NULL
+        ORDER BY table_rows.position ASC,
+            table_columns.position ASC
         """
     )
     fun observeCellsByTableId(tableId: String): Flow<List<CellEntity>>
 
     @Query(
         """
-        SELECT *
+        SELECT table_cells.*
         FROM table_cells
-        WHERE tableId = :tableId
+        INNER JOIN table_rows
+            ON table_rows.id = table_cells.rowId
+        INNER JOIN table_columns
+            ON table_columns.id = table_cells.columnId
+        WHERE table_cells.tableId = :tableId
+        AND table_rows.deletedAt IS NULL
+        AND table_columns.deletedAt IS NULL
+        ORDER BY table_rows.position ASC,
+            table_columns.position ASC
         """
     )
     suspend fun getCellsByTableId(tableId: String): List<CellEntity>
