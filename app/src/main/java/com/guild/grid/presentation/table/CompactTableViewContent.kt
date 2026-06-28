@@ -24,8 +24,8 @@ import androidx.compose.ui.Alignment
 
 @Composable
 fun CompactTableViewContent(
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>,
+    columns: List<TableColumnUiModel>,
+    rows: List<TableRowUiModel>,
     onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit = { _, _, _ -> },
 ) {
     val horizontalScrollState = rememberScrollState()

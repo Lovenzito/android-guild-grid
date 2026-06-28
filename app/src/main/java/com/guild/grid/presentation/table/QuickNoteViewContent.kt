@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun QuickNoteViewContent(
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>,
+    columns: List<TableColumnUiModel>,
+    rows: List<TableRowUiModel>,
 ) {
     val contentColumn = columns.firstOrNull()
 

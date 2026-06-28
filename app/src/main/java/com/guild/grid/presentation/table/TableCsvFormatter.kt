@@ -16,8 +16,8 @@ object TableCsvFormatter {
      */
     fun formatTableAsCsv(
         tableName: String,
-        columns: List<MockTableColumn>,
-        rows: List<MockTableRow>,
+        columns: List<TableColumnUiModel>,
+        rows: List<TableRowUiModel>,
         delimiter: String = ",",
     ): String {
         if (columns.isEmpty()) {

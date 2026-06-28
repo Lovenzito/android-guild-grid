@@ -27,8 +27,8 @@ import androidx.compose.foundation.layout.size
 
 @Composable
 fun TableEditContent(
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>,
+    columns: List<TableColumnUiModel>,
+    rows: List<TableRowUiModel>,
     onColumnNameChange: (columnId: String, name: String) -> Unit,
     onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit,
     onAddRowClick: () -> Unit,

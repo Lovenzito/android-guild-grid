@@ -9,13 +9,13 @@ class TableTextFormatterTest {
     @Test
     fun formatTableAsPlainText_formatsCompactTableAsStructuredMessage() {
         val columns = listOf(
-            MockTableColumn(id = "name", name = "Nome"),
-            MockTableColumn(id = "age", name = "Idade"),
-            MockTableColumn(id = "sleepy", name = "Com sono", type = "boolean"),
+            TableColumnUiModel(id = "name", name = "Nome"),
+            TableColumnUiModel(id = "age", name = "Idade"),
+            TableColumnUiModel(id = "sleepy", name = "Com sono", type = "boolean"),
         )
 
         val rows = listOf(
-            MockTableRow(
+            TableRowUiModel(
                 id = "row-1",
                 values = mapOf(
                     "name" to "Alan",
@@ -23,7 +23,7 @@ class TableTextFormatterTest {
                     "sleepy" to "true",
                 )
             ),
-            MockTableRow(
+            TableRowUiModel(
                 id = "row-2",
                 values = mapOf(
                     "name" to "Emanuel",

@@ -2,8 +2,8 @@ package com.guild.grid.presentation.table
 
 fun formatTableAsPlainText(
     tableName: String,
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>,
+    columns: List<TableColumnUiModel>,
+    rows: List<TableRowUiModel>,
 ): String {
     val title = tableName.ifBlank {
         "Tabela"
@@ -37,7 +37,7 @@ fun formatTableAsPlainText(
 }
 
 private fun canFormatAsChecklist(
-    columns: List<MockTableColumn>,
+    columns: List<TableColumnUiModel>,
 ): Boolean {
     val booleanColumns = columns.count { column ->
         column.type == "boolean"
@@ -54,8 +54,8 @@ private fun canFormatAsChecklist(
 
 private fun formatChecklistMessage(
     tableName: String,
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>,
+    columns: List<TableColumnUiModel>,
+    rows: List<TableRowUiModel>,
 ): String {
     val booleanColumn = columns.first { column ->
         column.type == "boolean"
@@ -92,8 +92,8 @@ private fun formatChecklistMessage(
 
 private fun formatCompactTable(
     tableName: String,
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>,
+    columns: List<TableColumnUiModel>,
+    rows: List<TableRowUiModel>,
 ): String {
     return buildString {
         appendLine("*$tableName*")
@@ -123,7 +123,7 @@ private fun formatCompactTable(
 }
 
 private fun formatCellValue(
-    column: MockTableColumn,
+    column: TableColumnUiModel,
     value: String,
 ): String {
     if (column.type == "boolean") {

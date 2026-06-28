@@ -17,8 +17,8 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun ChecklistViewContent(
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>,
+    columns: List<TableColumnUiModel>,
+    rows: List<TableRowUiModel>,
     onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit,
 ) {
     val booleanColumn = columns.firstOrNull { column ->

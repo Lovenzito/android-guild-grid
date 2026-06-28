@@ -27,8 +27,8 @@ object TablePdfFormatter {
     fun generatePdf(
         file: File,
         tableName: String,
-        columns: List<MockTableColumn>,
-        rows: List<MockTableRow>
+        columns: List<TableColumnUiModel>,
+        rows: List<TableRowUiModel>
     ): Boolean {
         if (columns.isEmpty()) {
             return false

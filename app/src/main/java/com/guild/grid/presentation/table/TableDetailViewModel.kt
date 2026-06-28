@@ -23,8 +23,8 @@ data class TableDetailUiState(
     val isLoading: Boolean = true,
     val tableName: String = "",
     val templateKey: String = "blank",
-    val columns: List<MockTableColumn> = emptyList(),
-    val rows: List<MockTableRow> = emptyList(),
+    val columns: List<TableColumnUiModel> = emptyList(),
+    val rows: List<TableRowUiModel> = emptyList(),
     val errorMessage: String? = null
 )
 
@@ -56,8 +56,8 @@ class TableDetailViewModel(
                 isLoading = false,
                 tableName = table.name,
                 templateKey = table.templateKey,
-                columns = columns.toMockColumns(),
-                rows = rows.toMockRows(cells)
+                columns = columns.toTableColumnUiModels(),
+                rows = rows.toTableRowUiModels(cells)
             )
         }
     }.stateIn(
@@ -159,9 +159,9 @@ class TableDetailViewModel(
     }
 }
 
-private fun List<ColumnEntity>.toMockColumns(): List<MockTableColumn> {
+private fun List<ColumnEntity>.toTableColumnUiModels(): List<TableColumnUiModel> {
     return map { column ->
-        MockTableColumn(
+        TableColumnUiModel(
             id = column.id,
             name = column.name,
             type = column.type
@@ -169,9 +169,9 @@ private fun List<ColumnEntity>.toMockColumns(): List<MockTableColumn> {
     }
 }
 
-private fun List<RowEntity>.toMockRows(
+private fun List<RowEntity>.toTableRowUiModels(
     cells: List<CellEntity>
-): List<MockTableRow> {
+): List<TableRowUiModel> {
     val cellsByRowId = cells.groupBy { cell ->
         cell.rowId
     }
@@ -179,7 +179,7 @@ private fun List<RowEntity>.toMockRows(
     return map { row ->
         val rowCells = cellsByRowId[row.id].orEmpty()
 
-        MockTableRow(
+        TableRowUiModel(
             id = row.id,
             values = rowCells.associate { cell ->
                 cell.columnId to cell.value

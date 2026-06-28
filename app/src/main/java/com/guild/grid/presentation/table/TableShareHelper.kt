@@ -20,8 +20,8 @@ object TableShareHelper {
     fun shareTableAsMessage(
         context: Context,
         tableName: String,
-        columns: List<MockTableColumn>,
-        rows: List<MockTableRow>
+        columns: List<TableColumnUiModel>,
+        rows: List<TableRowUiModel>
     ) {
         val content = formatTableAsPlainText(tableName, columns, rows)
         shareText(
@@ -36,8 +36,8 @@ object TableShareHelper {
     fun shareTableAsCsv(
         context: Context,
         tableName: String,
-        columns: List<MockTableColumn>,
-        rows: List<MockTableRow>
+        columns: List<TableColumnUiModel>,
+        rows: List<TableRowUiModel>
     ) {
         val content = TableCsvFormatter.formatTableAsCsv(tableName, columns, rows)
         shareContent(
@@ -57,8 +57,8 @@ object TableShareHelper {
     fun shareTableAsPdf(
         context: Context,
         tableName: String,
-        columns: List<MockTableColumn>,
-        rows: List<MockTableRow>
+        columns: List<TableColumnUiModel>,
+        rows: List<TableRowUiModel>
     ) {
         // Cria o diretório cache/shared/ se não existir
         val sharedDir = File(context.cacheDir, "shared")

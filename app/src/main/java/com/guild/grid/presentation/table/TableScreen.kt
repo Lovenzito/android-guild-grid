@@ -39,19 +39,19 @@ enum class TableScreenMode {
     EDIT
 }
 
-private enum class MockTableKind {
+private enum class TableViewKind {
     QUICK_NOTE,
     CHECKLIST,
     COMPACT_TABLE
 }
 
-data class MockTableColumn(
+data class TableColumnUiModel(
     val id: String,
     val name: String,
     val type: String = "text",
 )
 
-data class MockTableRow(
+data class TableRowUiModel(
     val id: String,
     val values: Map<String, String>,
 )
@@ -63,8 +63,8 @@ fun TableScreen(
     modifier: Modifier = Modifier,
     loadedTableName: String? = null,
     loadedTemplateKey: String? = null,
-    loadedColumns: List<MockTableColumn>? = null,
-    loadedRows: List<MockTableRow>? = null,
+    loadedColumns: List<TableColumnUiModel>? = null,
+    loadedRows: List<TableRowUiModel>? = null,
     isLoading: Boolean = false,
     errorMessage: String? = null,
     onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit = { _, _, _ -> },
@@ -82,20 +82,20 @@ fun TableScreen(
 
     var columns by remember(tableId, loadedColumns) {
         mutableStateOf(
-            loadedColumns ?: createMockColumns(tableId),
+            loadedColumns ?: createFallbackColumns(tableId),
         )
     }
 
     var rows by remember(tableId, loadedRows) {
         mutableStateOf(
-            loadedRows ?: createMockRows(tableId),
+            loadedRows ?: createFallbackRows(tableId),
         )
     }
 
     val tableName = loadedTableName
         ?.takeIf { it.isNotBlank() }
         ?: remember(tableId) {
-            createMockTableName(tableId)
+            createFallbackTableName(tableId)
         }
 
     var isRenameDialogVisible by rememberSaveable(tableId) {
@@ -144,7 +144,7 @@ fun TableScreen(
     }
 
     val tableKind = remember(tableId, loadedTemplateKey) {
-        createMockTableKind(loadedTemplateKey ?: tableId)
+        createTableViewKind(loadedTemplateKey ?: tableId)
     }
 
     val resolvedTableKind = remember(tableKind, columns) {
@@ -179,7 +179,7 @@ fun TableScreen(
         }
 
         val rowNumber = rows.size + 1
-        val newRow = MockTableRow(
+        val newRow = TableRowUiModel(
             id = "row-$rowNumber",
             values = columns.associateBy({ it.id }) { "" },
         )
@@ -194,7 +194,7 @@ fun TableScreen(
         }
 
         val columnNumber = columns.size + 1
-        val newColumn = MockTableColumn(
+        val newColumn = TableColumnUiModel(
             id = "col-$columnNumber",
             name = "Coluna $columnNumber"
         )
@@ -215,7 +215,7 @@ fun TableScreen(
         }
 
         val columnNumber = columns.size + 1
-        val newColumn = MockTableColumn(
+        val newColumn = TableColumnUiModel(
             id = "col-$columnNumber",
             name = "Checkbox $columnNumber",
             type = "boolean"
@@ -594,9 +594,9 @@ private fun TableHeader(
 
 @Composable
 private fun TableViewContent(
-    tableKind: MockTableKind,
-    columns: List<MockTableColumn>,
-    rows: List<MockTableRow>,
+    tableKind: TableViewKind,
+    columns: List<TableColumnUiModel>,
+    rows: List<TableRowUiModel>,
     onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit,
 ) {
     if (rows.isEmpty()) {
@@ -609,7 +609,7 @@ private fun TableViewContent(
     }
 
     when (tableKind) {
-        MockTableKind.CHECKLIST -> {
+        TableViewKind.CHECKLIST -> {
             ChecklistViewContent(
                 columns = columns,
                 rows = rows,
@@ -617,14 +617,14 @@ private fun TableViewContent(
             )
         }
 
-        MockTableKind.QUICK_NOTE -> {
+        TableViewKind.QUICK_NOTE -> {
             QuickNoteViewContent(
                 columns = columns,
                 rows = rows,
             )
         }
 
-        MockTableKind.COMPACT_TABLE -> {
+        TableViewKind.COMPACT_TABLE -> {
             CompactTableViewContent(
                 columns = columns,
                 rows = rows,
@@ -634,7 +634,7 @@ private fun TableViewContent(
     }
 }
 
-private fun createMockTableName(tableId: String): String {
+private fun createFallbackTableName(tableId: String): String {
     return when {
         "quick_note" in tableId -> "Nota rápida"
         "checklist" in tableId -> "Checklist de viagem"
@@ -646,71 +646,71 @@ private fun createMockTableName(tableId: String): String {
     }
 }
 
-private fun createMockTableKind(tableId: String): MockTableKind {
+private fun createTableViewKind(tableId: String): TableViewKind {
     return when {
-        "checklist" in tableId -> MockTableKind.CHECKLIST
-        "quick_note" in tableId -> MockTableKind.QUICK_NOTE
-        else -> MockTableKind.COMPACT_TABLE
+        "checklist" in tableId -> TableViewKind.CHECKLIST
+        "quick_note" in tableId -> TableViewKind.QUICK_NOTE
+        else -> TableViewKind.COMPACT_TABLE
     }
 }
 
-private fun createMockColumns(tableId: String): List<MockTableColumn> {
+private fun createFallbackColumns(tableId: String): List<TableColumnUiModel> {
     return when {
         "checklist" in tableId -> listOf(
-            MockTableColumn(id = "done", name = "Feito", type = "boolean"),
-            MockTableColumn(id = "item", name = "Item"),
+            TableColumnUiModel(id = "done", name = "Feito", type = "boolean"),
+            TableColumnUiModel(id = "item", name = "Item"),
         )
 
         "shopping" in tableId -> listOf(
-            MockTableColumn(id = "item", name = "Item"),
-            MockTableColumn(id = "qty", name = "Qtd"),
-            MockTableColumn(id = "category", name = "Categoria"),
+            TableColumnUiModel(id = "item", name = "Item"),
+            TableColumnUiModel(id = "qty", name = "Qtd"),
+            TableColumnUiModel(id = "category", name = "Categoria"),
         )
 
         "inventory" in tableId -> listOf(
-            MockTableColumn(id = "item", name = "Item"),
-            MockTableColumn(id = "qty", name = "Qtd"),
-            MockTableColumn(id = "location", name = "Local"),
+            TableColumnUiModel(id = "item", name = "Item"),
+            TableColumnUiModel(id = "qty", name = "Qtd"),
+            TableColumnUiModel(id = "location", name = "Local"),
         )
 
         "finance" in tableId -> listOf(
-            MockTableColumn(id = "date", name = "Data"),
-            MockTableColumn(id = "description", name = "Descrição"),
-            MockTableColumn(id = "type", name = "Tipo"),
-            MockTableColumn(id = "value", name = "Valor"),
+            TableColumnUiModel(id = "date", name = "Data"),
+            TableColumnUiModel(id = "description", name = "Descrição"),
+            TableColumnUiModel(id = "type", name = "Tipo"),
+            TableColumnUiModel(id = "value", name = "Valor"),
         )
 
         "stock" in tableId -> listOf(
-            MockTableColumn(id = "product", name = "Produto"),
-            MockTableColumn(id = "qty", name = "Qtd"),
-            MockTableColumn(id = "location", name = "Local"),
-            MockTableColumn(id = "status", name = "Status"),
+            TableColumnUiModel(id = "product", name = "Produto"),
+            TableColumnUiModel(id = "qty", name = "Qtd"),
+            TableColumnUiModel(id = "location", name = "Local"),
+            TableColumnUiModel(id = "status", name = "Status"),
         )
 
         else -> listOf(
-            MockTableColumn(id = "content", name = "Conteúdo"),
+            TableColumnUiModel(id = "content", name = "Conteúdo"),
         )
     }
 }
 
-private fun createMockRows(tableId: String): List<MockTableRow> {
+private fun createFallbackRows(tableId: String): List<TableRowUiModel> {
     return when {
         "checklist" in tableId -> listOf(
-            MockTableRow(
+            TableRowUiModel(
                 id = "row-1",
                 values = mapOf(
                     "done" to "false",
                     "item" to "Separar documentos",
                 ),
             ),
-            MockTableRow(
+            TableRowUiModel(
                 id = "row-2",
                 values = mapOf(
                     "done" to "true",
                     "item" to "Carregar celular",
                 ),
             ),
-            MockTableRow(
+            TableRowUiModel(
                 id = "row-3",
                 values = mapOf(
                     "done" to "false",
@@ -720,7 +720,7 @@ private fun createMockRows(tableId: String): List<MockTableRow> {
         )
 
         "shopping" in tableId -> listOf(
-            MockTableRow(
+            TableRowUiModel(
                 id = "row-1",
                 values = mapOf(
                     "item" to "Arroz",
@@ -728,7 +728,7 @@ private fun createMockRows(tableId: String): List<MockTableRow> {
                     "category" to "Mercado",
                 ),
             ),
-            MockTableRow(
+            TableRowUiModel(
                 id = "row-2",
                 values = mapOf(
                     "item" to "Café",
@@ -739,7 +739,7 @@ private fun createMockRows(tableId: String): List<MockTableRow> {
         )
 
         "inventory" in tableId -> listOf(
-            MockTableRow(
+            TableRowUiModel(
                 id = "row-1",
                 values = mapOf(
                     "item" to "Extensão elétrica",
@@ -747,7 +747,7 @@ private fun createMockRows(tableId: String): List<MockTableRow> {
                     "location" to "Oficina",
                 ),
             ),
-            MockTableRow(
+            TableRowUiModel(
                 id = "row-2",
                 values = mapOf(
                     "item" to "Caixa de ferramentas",
@@ -758,7 +758,7 @@ private fun createMockRows(tableId: String): List<MockTableRow> {
         )
 
         else -> listOf(
-            MockTableRow(
+            TableRowUiModel(
                 id = "row-1",
                 values = mapOf(
                     "content" to "Primeira anotação",
@@ -769,15 +769,15 @@ private fun createMockRows(tableId: String): List<MockTableRow> {
 }
 
 private fun resolveTableKind(
-    originalKind: MockTableKind,
-    columns: List<MockTableColumn>,
-): MockTableKind {
-    if (originalKind == MockTableKind.CHECKLIST) {
-        return MockTableKind.CHECKLIST
+    originalKind: TableViewKind,
+    columns: List<TableColumnUiModel>,
+): TableViewKind {
+    if (originalKind == TableViewKind.CHECKLIST) {
+        return TableViewKind.CHECKLIST
     }
 
-    if (originalKind == MockTableKind.QUICK_NOTE) {
-        return MockTableKind.QUICK_NOTE
+    if (originalKind == TableViewKind.QUICK_NOTE) {
+        return TableViewKind.QUICK_NOTE
     }
 
     val booleanColumns = columns.count { column ->
@@ -793,7 +793,7 @@ private fun resolveTableKind(
             (textColumns == 1)
 
     return if (canRenderAsChecklist) {
-        MockTableKind.CHECKLIST
+        TableViewKind.CHECKLIST
     } else {
         originalKind
     }
