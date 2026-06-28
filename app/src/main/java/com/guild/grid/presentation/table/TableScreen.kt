@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -32,6 +31,8 @@ import com.guild.grid.presentation.components.GuildScreenHeader
 import androidx.compose.runtime.LaunchedEffect
 import com.guild.grid.presentation.components.GuildSecondaryButton
 import com.guild.grid.presentation.components.GuildTextInputDialog
+import androidx.annotation.RequiresApi
+import android.os.Build
 
 enum class TableScreenMode {
     VIEW,
@@ -311,6 +312,14 @@ fun TableScreen(
                                 rows = rows
                             )
                         },
+                        onSharePdfClick = {
+                            TableShareHelper.shareTableAsPdf(
+                                context = context,
+                                tableName = tableName,
+                                columns = columns,
+                                rows = rows
+                            )
+                        },
                         onDoneClick = {
                             mode = TableScreenMode.VIEW
                         },
@@ -355,6 +364,14 @@ fun TableScreen(
                                 rows = rows
                             )
                         },
+                        onSharePdfClick = {
+                            TableShareHelper.shareTableAsPdf(
+                                context = context,
+                                tableName = tableName,
+                                columns = columns,
+                                rows = rows
+                            )
+                        },
                         onDoneClick = {
                             mode = TableScreenMode.VIEW
                         },
@@ -393,6 +410,14 @@ fun TableScreen(
                         },
                         onShareCsvClick = {
                             TableShareHelper.shareTableAsCsv(
+                                context = context,
+                                tableName = tableName,
+                                columns = columns,
+                                rows = rows
+                            )
+                        },
+                        onSharePdfClick = {
+                            TableShareHelper.shareTableAsPdf(
                                 context = context,
                                 tableName = tableName,
                                 columns = columns,
@@ -456,6 +481,14 @@ fun TableScreen(
                                         rows = rows
                                     )
                                 },
+                                onSharePdfClick = {
+                                    TableShareHelper.shareTableAsPdf(
+                                        context = context,
+                                        tableName = tableName,
+                                        columns = columns,
+                                        rows = rows
+                                    )
+                                },
                                 onDoneClick = {
                                     mode = TableScreenMode.VIEW
                                 },
@@ -479,6 +512,7 @@ private fun TableHeader(
     onEditClick: () -> Unit,
     onShareTxtClick: () -> Unit,
     onShareCsvClick: () -> Unit,
+    onSharePdfClick: () -> Unit,
     onDoneClick: () -> Unit,
     menuExpanded: Boolean,
     onMenuToggle: (Boolean) -> Unit,
@@ -524,6 +558,13 @@ private fun TableHeader(
                                     text = { Text("Compartilhar como CSV") },
                                     onClick = {
                                         onShareCsvClick()
+                                        onMenuToggle(false)
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Compartilhar como PDF") },
+                                    onClick = {
+                                        onSharePdfClick()
                                         onMenuToggle(false)
                                     }
                                 )
