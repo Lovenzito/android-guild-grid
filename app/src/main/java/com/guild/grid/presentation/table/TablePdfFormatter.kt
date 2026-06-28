@@ -75,8 +75,16 @@ object TablePdfFormatter {
         var y = margin
 
         // Título
-        canvas.drawText(tableName, pageWidth / 2f, y, titlePaint)
-        y += 30f
+        val titleLines = wrapText(
+            text = tableName.ifBlank { "Tabela" },
+            paint = titlePaint,
+            maxWidth = tableWidth
+        )
+        titleLines.forEach { titleLine ->
+            canvas.drawText(titleLine, pageWidth / 2f, y, titlePaint)
+            y += titlePaint.fontSpacing + 4f
+        }
+        y += 6f
 
         // Linha separadora após título
         canvas.drawLine(margin, y, pageWidth - margin, y, borderPaint)
@@ -164,5 +172,78 @@ object TablePdfFormatter {
             document.close()
             false
         }
+    }
+
+    private fun wrapText(
+        text: String,
+        paint: Paint,
+        maxWidth: Float,
+    ): List<String> {
+        val words = text.trim()
+            .split(Regex("\\s+"))
+            .filter { word -> word.isNotBlank() }
+
+        if (words.isEmpty()) {
+            return listOf("Tabela")
+        }
+
+        val lines = mutableListOf<String>()
+        var currentLine = ""
+
+        words.forEach { word ->
+            val candidate = if (currentLine.isBlank()) {
+                word
+            } else {
+                "$currentLine $word"
+            }
+
+            if (paint.measureText(candidate) <= maxWidth) {
+                currentLine = candidate
+                return@forEach
+            }
+
+            if (currentLine.isNotBlank()) {
+                lines.add(currentLine)
+                currentLine = ""
+            }
+
+            if (paint.measureText(word) <= maxWidth) {
+                currentLine = word
+            } else {
+                val chunks = splitLongWord(
+                    word = word,
+                    paint = paint,
+                    maxWidth = maxWidth
+                )
+                lines.addAll(chunks.dropLast(1))
+                currentLine = chunks.last()
+            }
+        }
+
+        if (currentLine.isNotBlank()) {
+            lines.add(currentLine)
+        }
+
+        return lines
+    }
+
+    private fun splitLongWord(
+        word: String,
+        paint: Paint,
+        maxWidth: Float,
+    ): List<String> {
+        val chunks = mutableListOf<String>()
+        var remaining = word
+
+        while (remaining.isNotEmpty()) {
+            val count = paint
+                .breakText(remaining, true, maxWidth, null)
+                .coerceAtLeast(1)
+
+            chunks.add(remaining.take(count))
+            remaining = remaining.drop(count)
+        }
+
+        return chunks
     }
 }
