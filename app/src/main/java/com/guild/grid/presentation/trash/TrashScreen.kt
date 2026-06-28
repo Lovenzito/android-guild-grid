@@ -15,14 +15,18 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.guild.grid.presentation.components.GuildEmptyState
+import com.guild.grid.presentation.components.GuildConfirmDialog
 import com.guild.grid.presentation.components.GuildScreen
 import com.guild.grid.presentation.components.GuildScreenHeader
 import com.guild.grid.presentation.components.GuildSectionTitle
@@ -39,9 +43,13 @@ data class TrashTableItem(
 fun TrashScreen(
     tables: List<TrashTableItem>,
     onBackClick: () -> Unit,
+    onPermanentlyDeleteTableClick: (String, () -> Unit) -> Unit,
     onRestoreTableClick: (String, () -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var tablePendingPermanentDeletion by remember {
+        mutableStateOf<TrashTableItem?>(null)
+    }
     val snackbarHostState = remember {
         SnackbarHostState()
     }
@@ -54,6 +62,27 @@ fun TrashScreen(
                 withDismissAction = true
             )
         }
+    }
+
+    val pendingTable = tablePendingPermanentDeletion
+
+    if (pendingTable != null) {
+        GuildConfirmDialog(
+            title = "Excluir definitivamente?",
+            message = "A tabela \"${pendingTable.name}\" e seus dados serão apagados do dispositivo.",
+            confirmText = "Excluir",
+            dismissText = "Cancelar",
+            isDestructive = true,
+            onConfirm = {
+                onPermanentlyDeleteTableClick(pendingTable.id) {
+                    showFeedback("Tabela excluída definitivamente.")
+                }
+                tablePendingPermanentDeletion = null
+            },
+            onDismiss = {
+                tablePendingPermanentDeletion = null
+            }
+        )
     }
 
     Box(
@@ -92,6 +121,9 @@ fun TrashScreen(
                             onRestoreTableClick(table.id) {
                                 showFeedback("Tabela restaurada.")
                             }
+                        },
+                        onDeleteClick = {
+                            tablePendingPermanentDeletion = table
                         }
                     )
                 }
@@ -112,6 +144,7 @@ private fun TrashTableCard(
     name: String,
     templateLabel: String,
     statusLabel: String,
+    onDeleteClick: () -> Unit,
     onRestoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -147,10 +180,24 @@ private fun TrashTableCard(
                 )
             }
 
-            OutlinedButton(
-                onClick = onRestoreClick
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(text = "Restaurar")
+                OutlinedButton(
+                    onClick = onRestoreClick
+                ) {
+                    Text(text = "Restaurar")
+                }
+
+                OutlinedButton(
+                    onClick = onDeleteClick
+                ) {
+                    Text(
+                        text = "Excluir",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         }
     }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.guild.grid.data.local.entity.TableEntity
 import com.guild.grid.data.repository.TableRepository
+import com.guild.grid.domain.usecase.PermanentlyDeleteTrashedTableUseCase
 import com.guild.grid.domain.usecase.RestoreTableFromTrashUseCase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,7 @@ data class TrashUiState(
 
 class TrashViewModel(
     tableRepository: TableRepository,
+    private val permanentlyDeleteTrashedTableUseCase: PermanentlyDeleteTrashedTableUseCase,
     private val restoreTableFromTrashUseCase: RestoreTableFromTrashUseCase
 ) : ViewModel() {
 
@@ -51,6 +53,26 @@ class TrashViewModel(
                 restoreTableFromTrashUseCase(tableId)
             }.onSuccess {
                 onRestored()
+            }
+        }
+    }
+
+    fun permanentlyDeleteTable(tableId: String) {
+        permanentlyDeleteTable(
+            tableId = tableId,
+            onDeleted = {}
+        )
+    }
+
+    fun permanentlyDeleteTable(
+        tableId: String,
+        onDeleted: () -> Unit
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                permanentlyDeleteTrashedTableUseCase(tableId)
+            }.onSuccess {
+                onDeleted()
             }
         }
     }

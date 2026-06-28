@@ -125,4 +125,13 @@ interface TableDao {
         tableId: String,
         updatedAt: Long
     )
+
+    @Query(
+        """
+    DELETE FROM tables
+    WHERE id = :tableId
+    AND deletedAt IS NOT NULL
+    """
+    )
+    suspend fun permanentlyDeleteTrashedTable(tableId: String): Int
 }
