@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -17,6 +20,7 @@ import com.guild.grid.presentation.components.GuildScreenHeader
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.guild.grid.presentation.components.GuildConfirmDialog
 
@@ -25,7 +29,8 @@ data class HomeTableItem(
     val name: String,
     val templateLabel: String,
     val summary: String,
-    val updatedLabel: String
+    val updatedLabel: String,
+    val isFavorite: Boolean
 )
 
 @Composable
@@ -34,14 +39,42 @@ fun HomeScreen(
     onCreateTableClick: () -> Unit,
     onTableClick: (String) -> Unit,
     onDeleteTableClick: (String) -> Unit,
+    onFavoriteTableClick: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
 
     var tablePendingDeletion by remember {
         mutableStateOf<HomeTableItem?>(null)
     }
+    var searchQuery by rememberSaveable {
+        mutableStateOf("")
+    }
 
     val pendingTable = tablePendingDeletion
+    val normalizedSearchQuery = searchQuery.trim()
+    val visibleTables = remember(tables, normalizedSearchQuery) {
+        if (normalizedSearchQuery.isBlank()) {
+            tables
+        } else {
+            tables.filter { table ->
+                table.name.contains(normalizedSearchQuery, ignoreCase = true)
+            }
+        }
+    }
+    val favoriteTables = remember(visibleTables, normalizedSearchQuery) {
+        if (normalizedSearchQuery.isBlank()) {
+            visibleTables.filter { table -> table.isFavorite }
+        } else {
+            emptyList()
+        }
+    }
+    val recentTables = remember(visibleTables, normalizedSearchQuery) {
+        if (normalizedSearchQuery.isBlank()) {
+            visibleTables.filterNot { table -> table.isFavorite }
+        } else {
+            visibleTables
+        }
+    }
 
     if (pendingTable != null) {
         GuildConfirmDialog(
@@ -81,27 +114,104 @@ fun HomeScreen(
             }
         } else {
             item {
-                GuildSectionTitle(text = "Recentes")
+                OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = searchQuery,
+                    onValueChange = { newValue ->
+                        searchQuery = newValue
+                    },
+                    label = {
+                        Text(text = "Buscar tabela")
+                    },
+                    singleLine = true
+                )
             }
 
-            items(
-                items = tables,
-                key = { table -> table.id }
-            ) { table ->
-                GuildTableCard(
-                    name = table.name,
-                    templateLabel = table.templateLabel,
-                    summary = table.summary,
-                    updatedLabel = table.updatedLabel,
-                    onClick = {
-                        onTableClick(table.id)
-                    },
-                    onDeleteClick = {
+            if (visibleTables.isEmpty()) {
+                item {
+                    GuildSectionTitle(text = "Resultados")
+                }
+
+                item {
+                    GuildEmptyState(
+                        title = "Nenhuma tabela encontrada",
+                        description = "Tente buscar por outro nome."
+                    )
+                }
+            } else if (normalizedSearchQuery.isBlank()) {
+                if (favoriteTables.isNotEmpty()) {
+                    item {
+                        GuildSectionTitle(text = "Favoritos")
+                    }
+
+                    tableCardItems(
+                        tables = favoriteTables,
+                        onTableClick = onTableClick,
+                        onFavoriteTableClick = onFavoriteTableClick,
+                        onDeleteTableClick = { table ->
+                            tablePendingDeletion = table
+                        }
+                    )
+                }
+
+                if (recentTables.isNotEmpty()) {
+                    item {
+                        GuildSectionTitle(text = "Recentes")
+                    }
+
+                    tableCardItems(
+                        tables = recentTables,
+                        onTableClick = onTableClick,
+                        onFavoriteTableClick = onFavoriteTableClick,
+                        onDeleteTableClick = { table ->
+                            tablePendingDeletion = table
+                        }
+                    )
+                }
+            } else {
+                item {
+                    GuildSectionTitle(text = "Resultados")
+                }
+
+                tableCardItems(
+                    tables = recentTables,
+                    onTableClick = onTableClick,
+                    onFavoriteTableClick = onFavoriteTableClick,
+                    onDeleteTableClick = { table ->
                         tablePendingDeletion = table
                     }
                 )
             }
         }
+    }
+}
+
+private fun LazyListScope.tableCardItems(
+    tables: List<HomeTableItem>,
+    onTableClick: (String) -> Unit,
+    onFavoriteTableClick: (String, Boolean) -> Unit,
+    onDeleteTableClick: (HomeTableItem) -> Unit
+) {
+    items(
+        items = tables,
+        key = { table -> table.id }
+    ) { table ->
+        GuildTableCard(
+            name = table.name,
+            templateLabel = table.templateLabel,
+            summary = table.summary,
+            updatedLabel = table.updatedLabel,
+            isFavorite = table.isFavorite,
+            onClick = {
+                onTableClick(table.id)
+            },
+            onFavoriteClick = {
+                onFavoriteTableClick(table.id, !table.isFavorite)
+            },
+            onDeleteClick = {
+                onDeleteTableClick(table)
+            }
+        )
     }
 }
 

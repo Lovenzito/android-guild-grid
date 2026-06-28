@@ -16,7 +16,7 @@ interface TableDao {
         SELECT *
         FROM tables
         WHERE deletedAt IS NULL
-        ORDER BY updatedAt DESC
+        ORDER BY isFavorite DESC, updatedAt DESC
         """
     )
     fun observeActiveTables(): Flow<List<TableEntity>>

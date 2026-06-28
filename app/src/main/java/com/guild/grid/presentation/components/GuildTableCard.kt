@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -24,8 +28,10 @@ fun GuildTableCard(
     templateLabel: String,
     summary: String,
     updatedLabel: String,
+    isFavorite: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onFavoriteClick: (() -> Unit)? = null,
     onDeleteClick: (() -> Unit)? = null
 ) {
     Card(
@@ -62,11 +68,36 @@ fun GuildTableCard(
                     )
                 }
 
-                Text(
-                    text = templateLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = templateLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    if (onFavoriteClick != null) {
+                        IconButton(
+                            onClick = onFavoriteClick
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = if (isFavorite) {
+                                    "Remover dos favoritos"
+                                } else {
+                                    "Adicionar aos favoritos"
+                                },
+                                tint = if (isFavorite) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                                }
+                            )
+                        }
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
