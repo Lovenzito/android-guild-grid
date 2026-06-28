@@ -36,9 +36,21 @@ class TrashViewModel(
         )
 
     fun restoreTable(tableId: String) {
+        restoreTable(
+            tableId = tableId,
+            onRestored = {}
+        )
+    }
+
+    fun restoreTable(
+        tableId: String,
+        onRestored: () -> Unit
+    ) {
         viewModelScope.launch {
             runCatching {
                 restoreTableFromTrashUseCase(tableId)
+            }.onSuccess {
+                onRestored()
             }
         }
     }

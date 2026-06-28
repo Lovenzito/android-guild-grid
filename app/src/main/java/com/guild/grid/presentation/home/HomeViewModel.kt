@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import com.guild.grid.domain.usecase.DuplicateTableUseCase
 import com.guild.grid.domain.usecase.MoveTableToTrashUseCase
+import com.guild.grid.domain.usecase.RestoreTableFromTrashUseCase
 import com.guild.grid.domain.usecase.SetTableFavoriteUseCase
 import kotlinx.coroutines.launch
 
@@ -21,6 +22,7 @@ class HomeViewModel(
     tableRepository: TableRepository,
     private val duplicateTableUseCase: DuplicateTableUseCase,
     private val moveTableToTrashUseCase: MoveTableToTrashUseCase,
+    private val restoreTableFromTrashUseCase: RestoreTableFromTrashUseCase,
     private val setTableFavoriteUseCase: SetTableFavoriteUseCase
 ) : ViewModel() {
 
@@ -40,17 +42,61 @@ class HomeViewModel(
         )
 
     fun moveTableToTrash(tableId: String) {
+        moveTableToTrash(
+            tableId = tableId,
+            onMoved = {}
+        )
+    }
+
+    fun moveTableToTrash(
+        tableId: String,
+        onMoved: () -> Unit
+    ) {
         viewModelScope.launch {
             runCatching {
                 moveTableToTrashUseCase(tableId)
+            }.onSuccess {
+                onMoved()
             }
         }
     }
 
     fun duplicateTable(tableId: String) {
+        duplicateTable(
+            tableId = tableId,
+            onDuplicated = {}
+        )
+    }
+
+    fun duplicateTable(
+        tableId: String,
+        onDuplicated: () -> Unit
+    ) {
         viewModelScope.launch {
             runCatching {
                 duplicateTableUseCase(tableId)
+            }.onSuccess {
+                onDuplicated()
+            }
+        }
+    }
+
+    fun restoreTableFromTrash(tableId: String) {
+        restoreTableFromTrash(
+            tableId = tableId,
+            onRestored = {}
+        )
+    }
+
+    fun restoreTableFromTrash(
+        tableId: String,
+        onRestored: () -> Unit
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                restoreTableFromTrashUseCase(tableId)
+            }.onSuccess {
+                onRestored()
             }
         }
     }

@@ -8,6 +8,7 @@ import com.guild.grid.data.local.database.GuildGridDatabaseProvider
 import com.guild.grid.data.repository.TableRepository
 import com.guild.grid.domain.usecase.DuplicateTableUseCase
 import com.guild.grid.domain.usecase.MoveTableToTrashUseCase
+import com.guild.grid.domain.usecase.RestoreTableFromTrashUseCase
 import com.guild.grid.domain.usecase.SetTableFavoriteUseCase
 
 class HomeViewModelFactory(
@@ -24,12 +25,14 @@ class HomeViewModelFactory(
             val tableRepository = TableRepository(database)
             val duplicateTableUseCase = DuplicateTableUseCase(tableRepository)
             val moveTableToTrashUseCase = MoveTableToTrashUseCase(tableRepository)
+            val restoreTableFromTrashUseCase = RestoreTableFromTrashUseCase(tableRepository)
             val setTableFavoriteUseCase = SetTableFavoriteUseCase(tableRepository)
 
             return HomeViewModel(
                 tableRepository = tableRepository,
                 duplicateTableUseCase = duplicateTableUseCase,
                 moveTableToTrashUseCase = moveTableToTrashUseCase,
+                restoreTableFromTrashUseCase = restoreTableFromTrashUseCase,
                 setTableFavoriteUseCase = setTableFavoriteUseCase
             ) as T
         }

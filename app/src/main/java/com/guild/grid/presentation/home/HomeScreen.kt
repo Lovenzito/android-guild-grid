@@ -1,9 +1,12 @@
 package com.guild.grid.presentation.home
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
@@ -12,8 +15,13 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.guild.grid.presentation.components.GuildFullWidthPrimaryButton
@@ -28,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.guild.grid.presentation.components.GuildConfirmDialog
+import kotlinx.coroutines.launch
 
 data class HomeTableItem(
     val id: String,
@@ -44,8 +53,9 @@ fun HomeScreen(
     onCreateTableClick: () -> Unit,
     onTrashClick: () -> Unit,
     onTableClick: (String) -> Unit,
-    onDuplicateTableClick: (String) -> Unit,
-    onMoveTableToTrashClick: (String) -> Unit,
+    onDuplicateTableClick: (String, () -> Unit) -> Unit,
+    onMoveTableToTrashClick: (String, () -> Unit) -> Unit,
+    onRestoreTableFromTrashClick: (String, () -> Unit) -> Unit,
     onFavoriteTableClick: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -55,6 +65,19 @@ fun HomeScreen(
     }
     var searchQuery by rememberSaveable {
         mutableStateOf("")
+    }
+    val snackbarHostState = remember {
+        SnackbarHostState()
+    }
+    val coroutineScope = rememberCoroutineScope()
+
+    fun showFeedback(message: String) {
+        coroutineScope.launch {
+            snackbarHostState.showSnackbar(
+                message = message,
+                withDismissAction = true
+            )
+        }
     }
 
     val pendingTable = tablePendingMoveToTrash
@@ -91,7 +114,21 @@ fun HomeScreen(
             dismissText = "Cancelar",
             isDestructive = true,
             onConfirm = {
-                onMoveTableToTrashClick(pendingTable.id)
+                onMoveTableToTrashClick(pendingTable.id) {
+                    coroutineScope.launch {
+                        val result = snackbarHostState.showSnackbar(
+                            message = "Tabela movida para a lixeira.",
+                            actionLabel = "Desfazer",
+                            withDismissAction = true
+                        )
+
+                        if (result == SnackbarResult.ActionPerformed) {
+                            onRestoreTableFromTrashClick(pendingTable.id) {
+                                showFeedback("Tabela restaurada.")
+                            }
+                        }
+                    }
+                }
                 tablePendingMoveToTrash = null
             },
             onDismiss = {
@@ -100,106 +137,127 @@ fun HomeScreen(
         )
     }
 
-    GuildScreen(
-        modifier = modifier
+    Box(
+        modifier = modifier.fillMaxSize()
     ) {
-        item {
-            HomeHeader(
-                onCreateTableClick = onCreateTableClick,
-                onTrashClick = onTrashClick,
-                showCreateButton = tables.isNotEmpty()
-            )
-        }
-
-        if (tables.isEmpty()) {
+        GuildScreen {
             item {
-                GuildEmptyState(
-                    title = "Nada por aqui ainda",
-                    description = "Crie sua primeira tabela, checklist ou lista estruturada.",
-                    actionText = "Criar primeira tabela",
-                    onActionClick = onCreateTableClick
-                )
-            }
-        } else {
-            item {
-                OutlinedTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = searchQuery,
-                    onValueChange = { newValue ->
-                        searchQuery = newValue
-                    },
-                    label = {
-                        Text(text = "Buscar tabela")
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = null
-                        )
-                    },
-                    singleLine = true
+                HomeHeader(
+                    onCreateTableClick = onCreateTableClick,
+                    onTrashClick = onTrashClick,
+                    showCreateButton = tables.isNotEmpty()
                 )
             }
 
-            if (visibleTables.isEmpty()) {
-                item {
-                    GuildSectionTitle(text = "Resultados")
-                }
-
+            if (tables.isEmpty()) {
                 item {
                     GuildEmptyState(
-                        title = "Nenhuma tabela encontrada",
-                        description = "Tente buscar por outro nome."
+                        title = "Nada por aqui ainda",
+                        description = "Crie sua primeira tabela, checklist ou lista estruturada.",
+                        actionText = "Criar primeira tabela",
+                        onActionClick = onCreateTableClick
                     )
                 }
-            } else if (normalizedSearchQuery.isBlank()) {
-                if (favoriteTables.isNotEmpty()) {
+            } else {
+                item {
+                    OutlinedTextField(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = searchQuery,
+                        onValueChange = { newValue ->
+                            searchQuery = newValue
+                        },
+                        label = {
+                            Text(text = "Buscar tabela")
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = null
+                            )
+                        },
+                        singleLine = true
+                    )
+                }
+
+                if (visibleTables.isEmpty()) {
                     item {
-                        GuildSectionTitle(text = "Favoritos")
+                        GuildSectionTitle(text = "Resultados")
                     }
 
-                    tableCardItems(
-                        tables = favoriteTables,
-                        onTableClick = onTableClick,
-                        onFavoriteTableClick = onFavoriteTableClick,
-                        onDuplicateTableClick = onDuplicateTableClick,
-                        onMoveTableToTrashClick = { table ->
-                            tablePendingMoveToTrash = table
-                        }
-                    )
-                }
-
-                if (recentTables.isNotEmpty()) {
                     item {
-                        GuildSectionTitle(text = "Recentes")
+                        GuildEmptyState(
+                            title = "Nenhuma tabela encontrada",
+                            description = "Tente buscar por outro nome."
+                        )
+                    }
+                } else if (normalizedSearchQuery.isBlank()) {
+                    if (favoriteTables.isNotEmpty()) {
+                        item {
+                            GuildSectionTitle(text = "Favoritos")
+                        }
+
+                        tableCardItems(
+                            tables = favoriteTables,
+                            onTableClick = onTableClick,
+                            onFavoriteTableClick = onFavoriteTableClick,
+                            onDuplicateTableClick = { table ->
+                                onDuplicateTableClick(table.id) {
+                                    showFeedback("Tabela duplicada.")
+                                }
+                            },
+                            onMoveTableToTrashClick = { table ->
+                                tablePendingMoveToTrash = table
+                            }
+                        )
+                    }
+
+                    if (recentTables.isNotEmpty()) {
+                        item {
+                            GuildSectionTitle(text = "Recentes")
+                        }
+
+                        tableCardItems(
+                            tables = recentTables,
+                            onTableClick = onTableClick,
+                            onFavoriteTableClick = onFavoriteTableClick,
+                            onDuplicateTableClick = { table ->
+                                onDuplicateTableClick(table.id) {
+                                    showFeedback("Tabela duplicada.")
+                                }
+                            },
+                            onMoveTableToTrashClick = { table ->
+                                tablePendingMoveToTrash = table
+                            }
+                        )
+                    }
+                } else {
+                    item {
+                        GuildSectionTitle(text = "Resultados")
                     }
 
                     tableCardItems(
                         tables = recentTables,
                         onTableClick = onTableClick,
                         onFavoriteTableClick = onFavoriteTableClick,
-                        onDuplicateTableClick = onDuplicateTableClick,
+                        onDuplicateTableClick = { table ->
+                            onDuplicateTableClick(table.id) {
+                                showFeedback("Tabela duplicada.")
+                            }
+                        },
                         onMoveTableToTrashClick = { table ->
                             tablePendingMoveToTrash = table
                         }
                     )
                 }
-            } else {
-                item {
-                    GuildSectionTitle(text = "Resultados")
-                }
-
-                tableCardItems(
-                    tables = recentTables,
-                    onTableClick = onTableClick,
-                    onFavoriteTableClick = onFavoriteTableClick,
-                    onDuplicateTableClick = onDuplicateTableClick,
-                    onMoveTableToTrashClick = { table ->
-                        tablePendingMoveToTrash = table
-                    }
-                )
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp)
+        )
     }
 }
 
@@ -207,7 +265,7 @@ private fun LazyListScope.tableCardItems(
     tables: List<HomeTableItem>,
     onTableClick: (String) -> Unit,
     onFavoriteTableClick: (String, Boolean) -> Unit,
-    onDuplicateTableClick: (String) -> Unit,
+    onDuplicateTableClick: (HomeTableItem) -> Unit,
     onMoveTableToTrashClick: (HomeTableItem) -> Unit
 ) {
     items(
@@ -227,7 +285,7 @@ private fun LazyListScope.tableCardItems(
                 onFavoriteTableClick(table.id, !table.isFavorite)
             },
             onDuplicateClick = {
-                onDuplicateTableClick(table.id)
+                onDuplicateTableClick(table)
             },
             onMoveToTrashClick = {
                 onMoveTableToTrashClick(table)

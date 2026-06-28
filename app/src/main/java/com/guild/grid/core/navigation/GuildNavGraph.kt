@@ -76,8 +76,24 @@ fun GuildNavGraph(
                 onTableClick = { tableId ->
                     navController.navigate(GuildRoutes.tableDetail(tableId))
                 },
-                onDuplicateTableClick = homeViewModel::duplicateTable,
-                onMoveTableToTrashClick = homeViewModel::moveTableToTrash,
+                onDuplicateTableClick = { tableId, onDuplicated ->
+                    homeViewModel.duplicateTable(
+                        tableId = tableId,
+                        onDuplicated = onDuplicated
+                    )
+                },
+                onMoveTableToTrashClick = { tableId, onMoved ->
+                    homeViewModel.moveTableToTrash(
+                        tableId = tableId,
+                        onMoved = onMoved
+                    )
+                },
+                onRestoreTableFromTrashClick = { tableId, onRestored ->
+                    homeViewModel.restoreTableFromTrash(
+                        tableId = tableId,
+                        onRestored = onRestored
+                    )
+                },
                 onFavoriteTableClick = homeViewModel::setTableFavorite
             )
         }
@@ -100,7 +116,12 @@ fun GuildNavGraph(
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onRestoreTableClick = trashViewModel::restoreTable
+                onRestoreTableClick = { tableId, onRestored ->
+                    trashViewModel.restoreTable(
+                        tableId = tableId,
+                        onRestored = onRestored
+                    )
+                }
             )
         }
 

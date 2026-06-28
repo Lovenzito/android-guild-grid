@@ -1,16 +1,22 @@
 package com.guild.grid.presentation.trash
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -20,6 +26,7 @@ import com.guild.grid.presentation.components.GuildEmptyState
 import com.guild.grid.presentation.components.GuildScreen
 import com.guild.grid.presentation.components.GuildScreenHeader
 import com.guild.grid.presentation.components.GuildSectionTitle
+import kotlinx.coroutines.launch
 
 data class TrashTableItem(
     val id: String,
@@ -32,46 +39,71 @@ data class TrashTableItem(
 fun TrashScreen(
     tables: List<TrashTableItem>,
     onBackClick: () -> Unit,
-    onRestoreTableClick: (String) -> Unit,
+    onRestoreTableClick: (String, () -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    GuildScreen(
-        modifier = modifier
-    ) {
-        item {
-            GuildScreenHeader(
-                title = "Lixeira",
-                description = "Tabelas removidas da Home ficam aqui.",
-                onBackClick = onBackClick
+    val snackbarHostState = remember {
+        SnackbarHostState()
+    }
+    val coroutineScope = rememberCoroutineScope()
+
+    fun showFeedback(message: String) {
+        coroutineScope.launch {
+            snackbarHostState.showSnackbar(
+                message = message,
+                withDismissAction = true
             )
         }
+    }
 
-        if (tables.isEmpty()) {
+    Box(
+        modifier = modifier.fillMaxSize()
+    ) {
+        GuildScreen {
             item {
-                GuildEmptyState(
-                    title = "Lixeira vazia",
-                    description = "Quando uma tabela for movida para cá, você poderá restaurá-la."
+                GuildScreenHeader(
+                    title = "Lixeira",
+                    description = "Tabelas removidas da Home ficam aqui.",
+                    onBackClick = onBackClick
                 )
             }
-        } else {
-            item {
-                GuildSectionTitle(text = "Tabelas na lixeira")
-            }
 
-            items(
-                items = tables,
-                key = { table -> table.id }
-            ) { table ->
-                TrashTableCard(
-                    name = table.name,
-                    templateLabel = table.templateLabel,
-                    statusLabel = table.statusLabel,
-                    onRestoreClick = {
-                        onRestoreTableClick(table.id)
-                    }
-                )
+            if (tables.isEmpty()) {
+                item {
+                    GuildEmptyState(
+                        title = "Lixeira vazia",
+                        description = "Quando uma tabela for movida para cá, você poderá restaurá-la."
+                    )
+                }
+            } else {
+                item {
+                    GuildSectionTitle(text = "Tabelas na lixeira")
+                }
+
+                items(
+                    items = tables,
+                    key = { table -> table.id }
+                ) { table ->
+                    TrashTableCard(
+                        name = table.name,
+                        templateLabel = table.templateLabel,
+                        statusLabel = table.statusLabel,
+                        onRestoreClick = {
+                            onRestoreTableClick(table.id) {
+                                showFeedback("Tabela restaurada.")
+                            }
+                        }
+                    )
+                }
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp)
+        )
     }
 }
 
