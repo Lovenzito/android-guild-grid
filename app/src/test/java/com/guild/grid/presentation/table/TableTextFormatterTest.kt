@@ -7,7 +7,7 @@ import org.junit.Test
 class TableTextFormatterTest {
 
     @Test
-    fun formatTableAsPlainText_drawsCompactTableWithColumnBorders() {
+    fun formatTableAsPlainText_formatsCompactTableAsStructuredMessage() {
         val columns = listOf(
             MockTableColumn(id = "name", name = "Nome"),
             MockTableColumn(id = "age", name = "Idade"),
@@ -39,10 +39,10 @@ class TableTextFormatterTest {
             rows = rows
         )
 
-        assertTrue(text.contains("┌─────────┬───────┬──────────┐"))
-        assertTrue(text.contains("│ Nome    │ Idade │ Com sono │"))
-        assertTrue(text.contains("│ Alan    │ 26    │ ☑        │"))
-        assertTrue(text.contains("│ Emanuel │ 5     │ ☑        │"))
+        assertTrue(text.contains("*teste de export*"))
+        assertTrue(text.contains("1.\nNome: Alan\nIdade: 26\nCom sono: sim"))
+        assertTrue(text.contains("2.\nNome: Emanuel\nIdade: 5\nCom sono: sim"))
         assertFalse(text.contains("Nome | Idade | Com sono"))
+        assertFalse(text.contains("┌"))
     }
 }

@@ -2,7 +2,6 @@ package com.guild.grid.presentation.table
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import android.os.Build
@@ -16,21 +15,18 @@ import java.util.*
 object TableShareHelper {
 
     /**
-     * Compartilha a tabela como arquivo de texto (.txt)
+     * Compartilha a tabela como mensagem de texto direta.
      */
-    fun shareTableAsTxt(
+    fun shareTableAsMessage(
         context: Context,
         tableName: String,
         columns: List<MockTableColumn>,
         rows: List<MockTableRow>
     ) {
         val content = formatTableAsPlainText(tableName, columns, rows)
-        shareContent(
+        shareText(
             context = context,
-            content = content,
-            tableName = tableName,
-            extension = "txt",
-            mimeType = "text/plain"
+            content = content
         )
     }
 
@@ -142,5 +138,17 @@ object TableShareHelper {
 
         // Mostra o seletor de apps
         context.startActivity(Intent.createChooser(intent, "Compartilhar tabela"))
+    }
+
+    private fun shareText(
+        context: Context,
+        content: String
+    ) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, content)
+        }
+
+        context.startActivity(Intent.createChooser(intent, "Compartilhar mensagem"))
     }
 }

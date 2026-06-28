@@ -296,8 +296,8 @@ fun TableScreen(
                         onEditClick = {
                             mode = TableScreenMode.EDIT
                         },
-                        onShareTxtClick = {
-                            TableShareHelper.shareTableAsTxt(
+                        onShareMessageClick = {
+                            TableShareHelper.shareTableAsMessage(
                                 context = context,
                                 tableName = tableName,
                                 columns = columns,
@@ -348,8 +348,8 @@ fun TableScreen(
                         onEditClick = {
                             mode = TableScreenMode.EDIT
                         },
-                        onShareTxtClick = {
-                            TableShareHelper.shareTableAsTxt(
+                        onShareMessageClick = {
+                            TableShareHelper.shareTableAsMessage(
                                 context = context,
                                 tableName = tableName,
                                 columns = columns,
@@ -400,8 +400,8 @@ fun TableScreen(
                         onEditClick = {
                             mode = TableScreenMode.EDIT
                         },
-                        onShareTxtClick = {
-                            TableShareHelper.shareTableAsTxt(
+                        onShareMessageClick = {
+                            TableShareHelper.shareTableAsMessage(
                                 context = context,
                                 tableName = tableName,
                                 columns = columns,
@@ -465,8 +465,8 @@ fun TableScreen(
                                 onEditClick = {
                                     mode = TableScreenMode.EDIT
                                 },
-                                onShareTxtClick = {
-                                    TableShareHelper.shareTableAsTxt(
+                                onShareMessageClick = {
+                                    TableShareHelper.shareTableAsMessage(
                                         context = context,
                                         tableName = tableName,
                                         columns = columns,
@@ -510,7 +510,7 @@ private fun TableHeader(
     onRenameClick: () -> Unit,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
-    onShareTxtClick: () -> Unit,
+    onShareMessageClick: () -> Unit,
     onShareCsvClick: () -> Unit,
     onSharePdfClick: () -> Unit,
     onDoneClick: () -> Unit,
@@ -548,9 +548,9 @@ private fun TableHeader(
                                 onDismissRequest = { onMenuToggle(false) }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("Compartilhar como TXT") },
+                                    text = { Text("Compartilhar mensagem") },
                                     onClick = {
-                                        onShareTxtClick()
+                                        onShareMessageClick()
                                         onMenuToggle(false)
                                     }
                                 )

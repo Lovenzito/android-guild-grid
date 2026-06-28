@@ -22,7 +22,7 @@ fun formatTableAsPlainText(
     }
 
     return if (canFormatAsChecklist(columns)) {
-        formatChecklistTable(
+        formatChecklistMessage(
             tableName = title,
             columns = columns,
             rows = rows
@@ -52,7 +52,7 @@ private fun canFormatAsChecklist(
             textColumns == 1
 }
 
-private fun formatChecklistTable(
+private fun formatChecklistMessage(
     tableName: String,
     columns: List<MockTableColumn>,
     rows: List<MockTableRow>,
@@ -66,7 +66,7 @@ private fun formatChecklistTable(
     }
 
     return buildString {
-        appendLine(tableName)
+        appendLine("*$tableName*")
         appendLine()
 
         rows.forEach { row ->
@@ -75,13 +75,14 @@ private fun formatChecklistTable(
                 .equals("true", ignoreCase = true)
 
             val marker = if (checked) {
-                "☑"
+                "- [x]"
             } else {
-                "☐"
+                "- [ ]"
             }
 
             val text = row.values[textColumn.id]
                 .orEmpty()
+                .toSingleLine()
                 .ifBlank { "Item sem nome" }
 
             appendLine("$marker $text")
@@ -94,71 +95,31 @@ private fun formatCompactTable(
     columns: List<MockTableColumn>,
     rows: List<MockTableRow>,
 ): String {
-    val headers = columns.map { column ->
-        column.name
-            .toSingleLine()
-            .ifBlank { "Coluna" }
-    }
-
-    val tableRows = rows.map { row ->
-        columns.map { column ->
-            formatCellValue(
-                column = column,
-                value = row.values[column.id].orEmpty()
-            )
-        }
-    }
-
-    val columnWidths = headers.mapIndexed { index, header ->
-        val rowMaxWidth = tableRows.maxOfOrNull { row ->
-            row[index].length
-        } ?: 0
-
-        maxOf(header.length, rowMaxWidth)
-    }
-
     return buildString {
-        appendLine(tableName)
+        appendLine("*$tableName*")
         appendLine()
 
-        appendLine(buildTableBorder("┌", "┬", "┐", columnWidths))
-        appendLine(buildTableRow(headers, columnWidths))
-        appendLine(buildTableBorder("├", "┼", "┤", columnWidths))
+        rows.forEachIndexed { index, row ->
+            appendLine("${index + 1}.")
 
-        tableRows.forEach { row ->
-            appendLine(buildTableRow(row, columnWidths))
+            columns.forEach { column ->
+                val columnName = column.name
+                    .toSingleLine()
+                    .ifBlank { "Coluna" }
+
+                val value = formatCellValue(
+                    column = column,
+                    value = row.values[column.id].orEmpty()
+                )
+
+                appendLine("$columnName: $value")
+            }
+
+            if (index != rows.lastIndex) {
+                appendLine()
+            }
         }
-
-        appendLine(buildTableBorder("└", "┴", "┘", columnWidths))
     }.trim()
-}
-
-private fun buildTableBorder(
-    start: String,
-    separator: String,
-    end: String,
-    columnWidths: List<Int>,
-): String {
-    return columnWidths.joinToString(
-        separator = separator,
-        prefix = start,
-        postfix = end
-    ) { columnWidth ->
-        "─".repeat(columnWidth + 2)
-    }
-}
-
-private fun buildTableRow(
-    values: List<String>,
-    columnWidths: List<Int>,
-): String {
-    return values.zip(columnWidths).joinToString(
-        separator = "│",
-        prefix = "│",
-        postfix = "│"
-    ) { (value, columnWidth) ->
-        " ${value.padEnd(columnWidth)} "
-    }
 }
 
 private fun formatCellValue(
@@ -167,14 +128,14 @@ private fun formatCellValue(
 ): String {
     if (column.type == "boolean") {
         return if (value.equals("true", ignoreCase = true)) {
-            "☑"
+            "sim"
         } else {
-            "☐"
+            "não"
         }
     }
 
     return value.toSingleLine().ifBlank {
-        "—"
+        "-"
     }
 }
 
