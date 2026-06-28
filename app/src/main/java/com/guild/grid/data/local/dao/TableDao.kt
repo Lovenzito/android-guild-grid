@@ -25,6 +25,16 @@ interface TableDao {
         """
         SELECT *
         FROM tables
+        WHERE deletedAt IS NOT NULL
+        ORDER BY deletedAt DESC
+        """
+    )
+    fun observeTrashedTables(): Flow<List<TableEntity>>
+
+    @Query(
+        """
+        SELECT *
+        FROM tables
         WHERE id = :tableId
         AND deletedAt IS NULL
         LIMIT 1
@@ -100,5 +110,19 @@ interface TableDao {
     suspend fun moveTableToTrash(
         tableId: String,
         deletedAt: Long
+    )
+
+    @Query(
+        """
+    UPDATE tables
+    SET deletedAt = NULL,
+        updatedAt = :updatedAt
+    WHERE id = :tableId
+    AND deletedAt IS NOT NULL
+    """
+    )
+    suspend fun restoreTableFromTrash(
+        tableId: String,
+        updatedAt: Long
     )
 }

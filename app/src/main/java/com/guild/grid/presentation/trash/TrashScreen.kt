@@ -1,0 +1,125 @@
+package com.guild.grid.presentation.trash
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.guild.grid.presentation.components.GuildEmptyState
+import com.guild.grid.presentation.components.GuildScreen
+import com.guild.grid.presentation.components.GuildScreenHeader
+import com.guild.grid.presentation.components.GuildSectionTitle
+
+data class TrashTableItem(
+    val id: String,
+    val name: String,
+    val templateLabel: String,
+    val statusLabel: String
+)
+
+@Composable
+fun TrashScreen(
+    tables: List<TrashTableItem>,
+    onBackClick: () -> Unit,
+    onRestoreTableClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    GuildScreen(
+        modifier = modifier
+    ) {
+        item {
+            GuildScreenHeader(
+                title = "Lixeira",
+                description = "Tabelas removidas da Home ficam aqui.",
+                onBackClick = onBackClick
+            )
+        }
+
+        if (tables.isEmpty()) {
+            item {
+                GuildEmptyState(
+                    title = "Lixeira vazia",
+                    description = "Quando uma tabela for movida para cá, você poderá restaurá-la."
+                )
+            }
+        } else {
+            item {
+                GuildSectionTitle(text = "Tabelas na lixeira")
+            }
+
+            items(
+                items = tables,
+                key = { table -> table.id }
+            ) { table ->
+                TrashTableCard(
+                    name = table.name,
+                    templateLabel = table.templateLabel,
+                    statusLabel = table.statusLabel,
+                    onRestoreClick = {
+                        onRestoreTableClick(table.id)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrashTableCard(
+    name: String,
+    templateLabel: String,
+    statusLabel: String,
+    onRestoreClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Text(
+                    text = "$templateLabel · $statusLabel",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            OutlinedButton(
+                onClick = onRestoreClick
+            ) {
+                Text(text = "Restaurar")
+            }
+        }
+    }
+}

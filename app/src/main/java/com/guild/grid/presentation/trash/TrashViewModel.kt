@@ -1,0 +1,67 @@
+package com.guild.grid.presentation.trash
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.guild.grid.data.local.entity.TableEntity
+import com.guild.grid.data.repository.TableRepository
+import com.guild.grid.domain.usecase.RestoreTableFromTrashUseCase
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class TrashUiState(
+    val tables: List<TrashTableItem> = emptyList()
+)
+
+class TrashViewModel(
+    tableRepository: TableRepository,
+    private val restoreTableFromTrashUseCase: RestoreTableFromTrashUseCase
+) : ViewModel() {
+
+    val uiState: StateFlow<TrashUiState> = tableRepository
+        .observeTrashedTables()
+        .map { tables ->
+            TrashUiState(
+                tables = tables.map { table ->
+                    table.toTrashTableItem()
+                }
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = TrashUiState()
+        )
+
+    fun restoreTable(tableId: String) {
+        viewModelScope.launch {
+            runCatching {
+                restoreTableFromTrashUseCase(tableId)
+            }
+        }
+    }
+}
+
+private fun TableEntity.toTrashTableItem(): TrashTableItem {
+    return TrashTableItem(
+        id = id,
+        name = name,
+        templateLabel = templateKey.toTemplateLabel(),
+        statusLabel = "Na lixeira"
+    )
+}
+
+private fun String.toTemplateLabel(): String {
+    return when (this) {
+        "blank" -> "Tabela"
+        "quick_note" -> "Nota"
+        "checklist" -> "Checklist"
+        "shopping" -> "Compras"
+        "inventory" -> "Inventário"
+        "finance" -> "Finanças"
+        "stock" -> "Estoque"
+        else -> "Tabela"
+    }
+}

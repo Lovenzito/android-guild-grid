@@ -27,6 +27,10 @@ class TableRepository(
         return tableDao.observeActiveTables()
     }
 
+    fun observeTrashedTables(): Flow<List<TableEntity>> {
+        return tableDao.observeTrashedTables()
+    }
+
     fun observeTableById(tableId: String): Flow<TableEntity?> {
         return tableDao.observeTableById(tableId)
     }
@@ -515,6 +519,13 @@ class TableRepository(
         tableDao.moveTableToTrash(
             tableId = tableId,
             deletedAt = now
+        )
+    }
+
+    suspend fun restoreTableFromTrash(tableId: String) {
+        tableDao.restoreTableFromTrash(
+            tableId = tableId,
+            updatedAt = System.currentTimeMillis()
         )
     }
 

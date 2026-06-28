@@ -37,6 +37,9 @@ import com.guild.grid.presentation.home.HomeViewModel
 import com.guild.grid.presentation.home.HomeViewModelFactory
 import com.guild.grid.presentation.table.TableDetailViewModel
 import com.guild.grid.presentation.table.TableDetailViewModelFactory
+import com.guild.grid.presentation.trash.TrashScreen
+import com.guild.grid.presentation.trash.TrashViewModel
+import com.guild.grid.presentation.trash.TrashViewModelFactory
 
 @Composable
 fun GuildNavGraph(
@@ -67,12 +70,37 @@ fun GuildNavGraph(
                 onCreateTableClick = {
                     navController.navigate(GuildRoutes.CREATE_TABLE)
                 },
+                onTrashClick = {
+                    navController.navigate(GuildRoutes.TRASH)
+                },
                 onTableClick = { tableId ->
                     navController.navigate(GuildRoutes.tableDetail(tableId))
                 },
                 onDuplicateTableClick = homeViewModel::duplicateTable,
                 onMoveTableToTrashClick = homeViewModel::moveTableToTrash,
                 onFavoriteTableClick = homeViewModel::setTableFavorite
+            )
+        }
+
+        composable(route = GuildRoutes.TRASH) {
+            val context = LocalContext.current
+
+            val viewModelFactory = remember(context) {
+                TrashViewModelFactory(context.applicationContext)
+            }
+
+            val trashViewModel: TrashViewModel = viewModel(
+                factory = viewModelFactory
+            )
+
+            val uiState by trashViewModel.uiState.collectAsState()
+
+            TrashScreen(
+                tables = uiState.tables,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onRestoreTableClick = trashViewModel::restoreTable
             )
         }
 

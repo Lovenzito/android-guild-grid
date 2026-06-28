@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +42,7 @@ data class HomeTableItem(
 fun HomeScreen(
     tables: List<HomeTableItem>,
     onCreateTableClick: () -> Unit,
+    onTrashClick: () -> Unit,
     onTableClick: (String) -> Unit,
     onDuplicateTableClick: (String) -> Unit,
     onMoveTableToTrashClick: (String) -> Unit,
@@ -103,6 +106,7 @@ fun HomeScreen(
         item {
             HomeHeader(
                 onCreateTableClick = onCreateTableClick,
+                onTrashClick = onTrashClick,
                 showCreateButton = tables.isNotEmpty()
             )
         }
@@ -235,6 +239,7 @@ private fun LazyListScope.tableCardItems(
 @Composable
 private fun HomeHeader(
     onCreateTableClick: () -> Unit,
+    onTrashClick: () -> Unit,
     showCreateButton: Boolean
 )  {
     Column(
@@ -242,7 +247,17 @@ private fun HomeHeader(
     ) {
         GuildScreenHeader(
             title = "Guild Grid",
-            description = "Tabelas, listas e notas estruturadas. Offline, simples e rápido."
+            description = "Tabelas, listas e notas estruturadas. Offline, simples e rápido.",
+            action = {
+                IconButton(
+                    onClick = onTrashClick
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Abrir lixeira"
+                    )
+                }
+            }
         )
 
         if (showCreateButton) {
