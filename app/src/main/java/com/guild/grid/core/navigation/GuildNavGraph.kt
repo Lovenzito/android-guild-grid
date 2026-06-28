@@ -116,6 +116,11 @@ fun GuildNavGraph(
                 onBackClick = {
                     navController.popBackStack()
                 },
+                onEmptyTrashClick = { onEmptied ->
+                    trashViewModel.emptyTrash(
+                        onEmptied = onEmptied
+                    )
+                },
                 onPermanentlyDeleteTableClick = { tableId, onDeleted ->
                     trashViewModel.permanentlyDeleteTable(
                         tableId = tableId,

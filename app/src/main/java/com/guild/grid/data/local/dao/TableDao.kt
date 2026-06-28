@@ -134,4 +134,12 @@ interface TableDao {
     """
     )
     suspend fun permanentlyDeleteTrashedTable(tableId: String): Int
+
+    @Query(
+        """
+    DELETE FROM tables
+    WHERE deletedAt IS NOT NULL
+    """
+    )
+    suspend fun emptyTrash(): Int
 }

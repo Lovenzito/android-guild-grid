@@ -30,6 +30,7 @@ import com.guild.grid.presentation.components.GuildConfirmDialog
 import com.guild.grid.presentation.components.GuildScreen
 import com.guild.grid.presentation.components.GuildScreenHeader
 import com.guild.grid.presentation.components.GuildSectionTitle
+import com.guild.grid.presentation.components.GuildSecondaryButton
 import kotlinx.coroutines.launch
 
 data class TrashTableItem(
@@ -43,10 +44,14 @@ data class TrashTableItem(
 fun TrashScreen(
     tables: List<TrashTableItem>,
     onBackClick: () -> Unit,
+    onEmptyTrashClick: (() -> Unit) -> Unit,
     onPermanentlyDeleteTableClick: (String, () -> Unit) -> Unit,
     onRestoreTableClick: (String, () -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var isEmptyTrashConfirmationVisible by remember {
+        mutableStateOf(false)
+    }
     var tablePendingPermanentDeletion by remember {
         mutableStateOf<TrashTableItem?>(null)
     }
@@ -65,6 +70,25 @@ fun TrashScreen(
     }
 
     val pendingTable = tablePendingPermanentDeletion
+
+    if (isEmptyTrashConfirmationVisible) {
+        GuildConfirmDialog(
+            title = "Esvaziar lixeira?",
+            message = "Todas as tabelas na lixeira serao apagadas definitivamente do dispositivo.",
+            confirmText = "Esvaziar",
+            dismissText = "Cancelar",
+            isDestructive = true,
+            onConfirm = {
+                onEmptyTrashClick {
+                    showFeedback("Lixeira esvaziada.")
+                }
+                isEmptyTrashConfirmationVisible = false
+            },
+            onDismiss = {
+                isEmptyTrashConfirmationVisible = false
+            }
+        )
+    }
 
     if (pendingTable != null) {
         GuildConfirmDialog(
@@ -93,7 +117,19 @@ fun TrashScreen(
                 GuildScreenHeader(
                     title = "Lixeira",
                     description = "Tabelas removidas da Home ficam aqui.",
-                    onBackClick = onBackClick
+                    onBackClick = onBackClick,
+                    action = if (tables.isEmpty()) {
+                        null
+                    } else {
+                        {
+                            GuildSecondaryButton(
+                                text = "Esvaziar",
+                                onClick = {
+                                    isEmptyTrashConfirmationVisible = true
+                                }
+                            )
+                        }
+                    }
                 )
             }
 

@@ -533,6 +533,10 @@ class TableRepository(
         tableDao.permanentlyDeleteTrashedTable(tableId)
     }
 
+    suspend fun emptyTrash() {
+        tableDao.emptyTrash()
+    }
+
     suspend fun createTableWithColumns(
         name: String,
         templateKey: String,
