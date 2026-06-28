@@ -50,7 +50,7 @@ object TablePdfFormatter {
             color = Color.BLACK
             textSize = 18f
             isFakeBoldText = true
-            textAlign = Paint.Align.CENTER
+            textAlign = Paint.Align.LEFT
         }
 
         val headerPaint = Paint().apply {
@@ -81,7 +81,7 @@ object TablePdfFormatter {
             maxWidth = tableWidth
         )
         titleLines.forEach { titleLine ->
-            canvas.drawText(titleLine, pageWidth / 2f, y, titlePaint)
+            canvas.drawText(titleLine, margin, y, titlePaint)
             y += titlePaint.fontSpacing + 4f
         }
         y += 6f

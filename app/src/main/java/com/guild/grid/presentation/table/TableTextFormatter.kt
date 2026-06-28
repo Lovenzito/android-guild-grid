@@ -94,33 +94,71 @@ private fun formatCompactTable(
     columns: List<MockTableColumn>,
     rows: List<MockTableRow>,
 ): String {
+    val headers = columns.map { column ->
+        column.name
+            .toSingleLine()
+            .ifBlank { "Coluna" }
+    }
+
+    val tableRows = rows.map { row ->
+        columns.map { column ->
+            formatCellValue(
+                column = column,
+                value = row.values[column.id].orEmpty()
+            )
+        }
+    }
+
+    val columnWidths = headers.mapIndexed { index, header ->
+        val rowMaxWidth = tableRows.maxOfOrNull { row ->
+            row[index].length
+        } ?: 0
+
+        maxOf(header.length, rowMaxWidth)
+    }
+
     return buildString {
         appendLine(tableName)
         appendLine()
 
-        appendLine(
-            columns.joinToString(separator = " | ") { column ->
-                column.name.ifBlank { "Coluna" }
-            }
-        )
+        appendLine(buildTableBorder("┌", "┬", "┐", columnWidths))
+        appendLine(buildTableRow(headers, columnWidths))
+        appendLine(buildTableBorder("├", "┼", "┤", columnWidths))
 
-        appendLine(
-            columns.joinToString(separator = " | ") {
-                "---"
-            }
-        )
-
-        rows.forEach { row ->
-            appendLine(
-                columns.joinToString(separator = " | ") { column ->
-                    formatCellValue(
-                        column = column,
-                        value = row.values[column.id].orEmpty()
-                    )
-                }
-            )
+        tableRows.forEach { row ->
+            appendLine(buildTableRow(row, columnWidths))
         }
+
+        appendLine(buildTableBorder("└", "┴", "┘", columnWidths))
     }.trim()
+}
+
+private fun buildTableBorder(
+    start: String,
+    separator: String,
+    end: String,
+    columnWidths: List<Int>,
+): String {
+    return columnWidths.joinToString(
+        separator = separator,
+        prefix = start,
+        postfix = end
+    ) { columnWidth ->
+        "─".repeat(columnWidth + 2)
+    }
+}
+
+private fun buildTableRow(
+    values: List<String>,
+    columnWidths: List<Int>,
+): String {
+    return values.zip(columnWidths).joinToString(
+        separator = "│",
+        prefix = "│",
+        postfix = "│"
+    ) { (value, columnWidth) ->
+        " ${value.padEnd(columnWidth)} "
+    }
 }
 
 private fun formatCellValue(
@@ -135,7 +173,12 @@ private fun formatCellValue(
         }
     }
 
-    return value.ifBlank {
+    return value.toSingleLine().ifBlank {
         "—"
     }
+}
+
+private fun String.toSingleLine(): String {
+    return trim()
+        .replace(Regex("\\s+"), " ")
 }
