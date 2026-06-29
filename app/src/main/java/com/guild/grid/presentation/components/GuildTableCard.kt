@@ -5,10 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
@@ -26,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,147 +54,222 @@ fun GuildTableCard(
             .fillMaxWidth()
             .clickable(onClick = onClick)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+            GuildTableCardMarker(
+                templateLabel = templateLabel
+            )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        shape = MaterialTheme.shapes.small
+                    ) {
+                        Text(
+                            modifier = Modifier.padding(
+                                horizontal = 8.dp,
+                                vertical = 3.dp
+                            ),
+                            text = templateLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
 
                     Text(
-                        text = summary,
-                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .weight(1f),
+                        text = updatedLabel,
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            }
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (onFavoriteClick != null) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(0.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (onFavoriteClick != null) {
+                    IconButton(
+                        modifier = Modifier.size(40.dp),
+                        onClick = onFavoriteClick
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = if (isFavorite) {
+                                "Remover dos favoritos"
+                            } else {
+                                "Adicionar aos favoritos"
+                            },
+                            tint = if (isFavorite) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
+
+                if (hasMoreActions) {
+                    Box {
                         IconButton(
-                            onClick = onFavoriteClick
+                            modifier = Modifier.size(40.dp),
+                            onClick = {
+                                isMenuExpanded = true
+                            }
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = if (isFavorite) {
-                                    "Remover dos favoritos"
-                                } else {
-                                    "Adicionar aos favoritos"
-                                },
-                                tint = if (isFavorite) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = "Mais ações",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                    }
 
-                    if (hasMoreActions) {
-                        Box {
-                            IconButton(
-                                onClick = {
-                                    isMenuExpanded = true
-                                }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.MoreVert,
-                                    contentDescription = "Mais ações",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        DropdownMenu(
+                            expanded = isMenuExpanded,
+                            onDismissRequest = {
+                                isMenuExpanded = false
+                            }
+                        ) {
+                            if (onDuplicateClick != null) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(text = "Duplicar")
+                                    },
+                                    onClick = {
+                                        isMenuExpanded = false
+                                        onDuplicateClick()
+                                    }
                                 )
                             }
 
-                            DropdownMenu(
-                                expanded = isMenuExpanded,
-                                onDismissRequest = {
-                                    isMenuExpanded = false
-                                }
-                            ) {
-                                if (onDuplicateClick != null) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(text = "Duplicar")
-                                        },
-                                        onClick = {
-                                            isMenuExpanded = false
-                                            onDuplicateClick()
-                                        }
-                                    )
-                                }
-
-                                if (onMoveToTrashClick != null) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = "Mover para lixeira",
-                                                color = MaterialTheme.colorScheme.error
-                                            )
-                                        },
-                                        onClick = {
-                                            isMenuExpanded = false
-                                            onMoveToTrashClick()
-                                        }
-                                    )
-                                }
+                            if (onMoveToTrashClick != null) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = "Mover para lixeira",
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    },
+                                    onClick = {
+                                        isMenuExpanded = false
+                                        onMoveToTrashClick()
+                                    }
+                                )
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.height(12.dp))
+@Composable
+private fun GuildTableCardMarker(
+    templateLabel: String
+) {
+    val accent = remember(templateLabel) {
+        templateLabel.toTableCardAccent()
+    }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    shape = MaterialTheme.shapes.small
-                ) {
-                    Text(
-                        modifier = Modifier.padding(
-                            horizontal = 10.dp,
-                            vertical = 4.dp
-                        ),
-                        text = templateLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+    Surface(
+        modifier = Modifier.size(44.dp),
+        color = accent.color.copy(alpha = 0.2f),
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Box(
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = accent.symbol,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = accent.color,
+                maxLines = 1
+            )
+        }
+    }
+}
 
-                Text(
-                    modifier = Modifier.padding(start = 12.dp),
-                    text = updatedLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+private data class TableCardAccent(
+    val symbol: String,
+    val color: Color
+)
+
+private fun String.toTableCardAccent(): TableCardAccent {
+    return when (lowercase()) {
+        "nota" -> {
+            TableCardAccent(
+                symbol = "N",
+                color = Color(0xFFEAB308)
+            )
+        }
+        "checklist" -> {
+            TableCardAccent(
+                symbol = "C",
+                color = Color(0xFF22C55E)
+            )
+        }
+        "compras" -> {
+            TableCardAccent(
+                symbol = "M",
+                color = Color(0xFFA855F7)
+            )
+        }
+        "inventário", "estoque" -> {
+            TableCardAccent(
+                symbol = "I",
+                color = Color(0xFF38BDF8)
+            )
+        }
+        "finanças" -> {
+            TableCardAccent(
+                symbol = "\$",
+                color = Color(0xFF14B8A6)
+            )
+        }
+        else -> {
+            TableCardAccent(
+                symbol = "T",
+                color = Color(0xFF3B82F6)
+            )
         }
     }
 }
