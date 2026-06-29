@@ -1,17 +1,27 @@
 package com.guild.grid.presentation.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -24,6 +34,13 @@ fun GuildTemplateCard(
     enabled: Boolean = true,
     disabledMessage: String? = null,
 ) {
+    val contentAlpha = if (enabled) {
+        1f
+    } else {
+        0.58f
+    }
+    val detailText = "$description · $columnsPreview"
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -32,43 +49,131 @@ fun GuildTemplateCard(
                 onClick = onClick
             )
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .alpha(contentAlpha),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
+            GuildTemplateCardMarker(
+                title = title
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = columnsPreview,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            if ((!enabled) && (disabledMessage != null)) {
-                Spacer(modifier = Modifier.height(8.dp))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
 
                 Text(
-                    text = disabledMessage,
+                    modifier = Modifier.padding(top = 2.dp),
+                    text = if ((!enabled) && (disabledMessage != null)) {
+                        disabledMessage
+                    } else {
+                        detailText
+                    },
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun GuildTemplateCardMarker(
+    title: String
+) {
+    val accent = remember(title) {
+        title.toTemplateCardAccent()
+    }
+
+    Surface(
+        modifier = Modifier.size(40.dp),
+        color = accent.color.copy(alpha = 0.2f),
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Box(
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = accent.symbol,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = accent.color,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+private data class TemplateCardAccent(
+    val symbol: String,
+    val color: Color
+)
+
+private fun String.toTemplateCardAccent(): TemplateCardAccent {
+    val normalizedTitle = lowercase()
+
+    return when {
+        "nota" in normalizedTitle -> {
+            TemplateCardAccent(
+                symbol = "N",
+                color = Color(0xFFEAB308)
+            )
+        }
+        "checklist" in normalizedTitle -> {
+            TemplateCardAccent(
+                symbol = "C",
+                color = Color(0xFF22C55E)
+            )
+        }
+        "compra" in normalizedTitle -> {
+            TemplateCardAccent(
+                symbol = "M",
+                color = Color(0xFFA855F7)
+            )
+        }
+        "invent" in normalizedTitle -> {
+            TemplateCardAccent(
+                symbol = "I",
+                color = Color(0xFF38BDF8)
+            )
+        }
+        "finan" in normalizedTitle -> {
+            TemplateCardAccent(
+                symbol = "\$",
+                color = Color(0xFF14B8A6)
+            )
+        }
+        "estoque" in normalizedTitle -> {
+            TemplateCardAccent(
+                symbol = "E",
+                color = Color(0xFFF97316)
+            )
+        }
+        else -> {
+            TemplateCardAccent(
+                symbol = "T",
+                color = Color(0xFF3B82F6)
+            )
         }
     }
 }

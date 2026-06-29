@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.guild.grid.presentation.components.GuildFullWidthPrimaryButton
 import com.guild.grid.presentation.components.GuildScreen
@@ -101,7 +103,7 @@ fun CreateTableScreen(
         }
 
         item {
-            GuildSectionTitle(text = "Templates")
+            GuildSectionTitle(text = "Escolha um template")
         }
 
         items(
@@ -140,11 +142,26 @@ private fun CreateTableHeader(
     ) {
         GuildScreenHeader(
             title = "Nova tabela",
-            description = "Dê um nome e escolha como quer começar.",
             onBackClick = onBackClick
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = "Dê um nome à sua tabela",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Text(
+            modifier = Modifier.padding(top = 2.dp),
+            text = "Você poderá alterá-lo depois.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f)
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
@@ -157,17 +174,7 @@ private fun CreateTableHeader(
             enabled = !isCreating
         )
 
-        if (tableName.trim().isEmpty() && !isCreating) {
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Digite um nome para continuar.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         GuildFullWidthPrimaryButton(
             text = if (isCreating) {
