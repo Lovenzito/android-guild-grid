@@ -1,230 +1,191 @@
-# MVP Manual Checklist - Guild Grid
+# Checklist manual do MVP - Guild Grid
 
-## Objective
+## Objetivo
 
-Validate the current end-to-end MVP of Guild Grid after the core table, persistence, template, checklist, export and sharing work.
+Validar o MVP de ponta a ponta antes de entrar em polimento ou preparar build interno.
 
-This checklist proves that the app can:
+Esta checklist deve ser executada manualmente em um ambiente realista, de preferencia no Genymotion ou em um aparelho Android fisico. A meta nao e provar que cada detalhe esta perfeito; e descobrir rapidamente qualquer quebra nos fluxos principais.
 
-- Create blank tables and template tables.
-- Persist local data with Room/SQLite.
-- Open tables in view mode by default.
-- Enter and leave edit mode intentionally.
-- Edit cells, rows and columns.
-- Use boolean columns as checkboxes.
-- Render checklist-like tables as checklists.
-- Delete rows, columns and tables with safe confirmation where needed.
-- Share tables as TXT, CSV and PDF through the Android share sheet.
+## Ambiente recomendado
 
-## Commits included
+- Windows + VS Code.
+- Genymotion ou celular Android.
+- `JAVA_HOME` apontando para um JDK valido.
+- App instalado em build debug limpo quando possivel.
 
-- `dc590c3 test: add phase 3 persistence checklist`
-- `063b76d feat: persist row deletions`
-- `1a043c4 feat: persist column deletions`
-- `414b44c fix: remove duplicated table card footer`
-- `e938a89 fix: hide duplicate create action on empty home`
-- `78595d8 feat: confirm table deletion`
-- `b53f61e fix: make table edit header scroll with content`
-- `e2b8d01 feat: add boolean columns to tables`
-- `060a27f fix: refine table editor actions and labels`
-- `124fae2 fix: align edit and done table actions`
-- `f794cda feat: create real tables from templates`
-- `711970f feat: render boolean text tables as checklist`
-- `8d99fe4 feat: add table text formatter`
-- `cb9f8b2 feat: share table as text`
-- `1c4f551 feat: export table to csv`
-- `b070c53 feat: export table to pdf`
+## Validacao tecnica antes do teste manual
 
-## Build validation
+- [ ] `.\gradlew.bat testDebugUnitTest --no-configuration-cache "-Dorg.gradle.java.home=$env:JAVA_HOME"` passa.
+- [ ] `.\gradlew.bat assembleDebug --no-configuration-cache "-Dorg.gradle.java.home=$env:JAVA_HOME"` passa.
+- [ ] APK debug instala no emulador ou celular.
+- [ ] App abre sem crash.
+- [ ] Home aparece sem sobreposicao visual obvia.
 
-- [x] `assembleDebug` completes successfully.
-- [x] App installs on emulator or device.
-- [x] App opens without crashing.
-- [x] Home screen appears.
-- [x] No obvious UI overlap appears on first launch.
+## Dados iniciais do teste
 
-## Manual tests
+Use uma base simples, criada durante o proprio teste:
 
-### Home
+- [ ] Uma tabela em branco chamada `MVP Blank`.
+- [ ] Uma nota rapida chamada `MVP Nota`.
+- [ ] Um checklist chamado `MVP Checklist`.
+- [ ] Uma lista de compras chamada `MVP Compras`.
+- [ ] Uma tabela com nome longo para validar layout e exportacao.
 
-- [x] Empty state appears when there are no tables.
-- [x] Empty Home shows only one primary create action.
-- [x] "+ Nova tabela" opens the create table screen.
-- [x] Created tables appear on Home after returning.
-- [x] Existing table cards show name, type and summary.
-- [x] Tapping a table card opens the correct table.
-- [x] Tapping "Excluir" on a table asks for confirmation.
-- [x] Confirming table deletion removes the table from Home.
-- [x] Canceling table deletion keeps the table.
+## Home e organizacao
 
-### Blank table creation
+- [ ] Home vazia mostra estado vazio claro.
+- [ ] `+ Nova tabela` abre a tela de criacao.
+- [ ] Tabelas criadas aparecem na Home.
+- [ ] Buscar por nome filtra resultados corretamente.
+- [ ] Buscar por texto inexistente mostra estado sem resultados.
+- [ ] Favoritar tabela move ou destaca a tabela em Favoritos.
+- [ ] Desfavoritar tabela remove a tabela de Favoritos.
+- [ ] Duplicar tabela cria uma nova tabela com conteudo equivalente.
+- [ ] Duplicar uma tabela favorita nao quebra a Home.
+- [ ] Nome longo de tabela nao quebra o card.
+- [ ] Lixeira abre pelo icone da Home.
+- [ ] Voltar da lixeira retorna para Home.
 
-- [x] Open create table screen.
-- [x] Blank create action starts disabled with an empty name.
-- [x] Typing a name enables "Criar em branco".
-- [x] Creating a blank table opens the table screen.
-- [x] Blank table starts with one column and one row.
-- [x] Returning to Home shows the new blank table.
-- [x] Closing and reopening the app keeps the table.
+## Criacao de tabelas
 
-### Template creation
+- [ ] Criacao em branco exige nome.
+- [ ] Criacao em branco abre a nova tabela.
+- [ ] Nota rapida cria uma tabela com estrutura correta.
+- [ ] Checklist cria uma tabela com coluna de checkbox.
+- [ ] Compras cria colunas esperadas.
+- [ ] Inventario cria colunas esperadas.
+- [ ] Financas cria colunas esperadas.
+- [ ] Estoque cria colunas esperadas.
+- [ ] Voltar da tela de criacao nao cria tabela acidentalmente.
 
-- [x] Create "Nota rapida" from template.
-- [x] Create "Checklist" from template.
-- [x] Create "Compras" from template.
-- [x] Create "Inventario" from template.
-- [x] Create "Controle financeiro" from template.
-- [x] Create "Estoque simples" from template.
-- [x] Each template creates real persisted columns.
-- [x] Each created template opens the table screen.
-- [x] Returning to Home shows each created template table.
-- [x] Closing and reopening the app keeps all template tables.
+## Visualizacao e edicao
 
-### View and edit modes
+- [ ] Abrir tabela inicia em modo visualizacao.
+- [ ] `Editar` entra no modo de edicao.
+- [ ] `Feito` sai do modo de edicao.
+- [ ] Botao voltar em edicao retorna para visualizacao.
+- [ ] Botao voltar em visualizacao retorna para Home.
+- [ ] Renomear tabela salva o novo nome.
+- [ ] Editar celula de texto salva o valor.
+- [ ] Editar celula e sair da tela nao perde o texto recente.
+- [ ] Adicionar linha cria nova linha persistente.
+- [ ] Adicionar coluna de texto cria coluna persistente.
+- [ ] Adicionar coluna checkbox cria coluna persistente.
+- [ ] Renomear coluna salva o novo nome.
+- [ ] Apagar linha remove tambem as celulas da linha.
+- [ ] Apagar coluna remove tambem as celulas da coluna.
+- [ ] Reabrir a tabela mantem todas as alteracoes esperadas.
 
-- [x] Opening a table starts in view mode.
-- [x] "Editar" enters edit mode.
-- [x] "Feito" returns to view mode.
-- [x] Android back in edit mode returns to view mode.
-- [x] Android back in view mode returns to Home.
-- [x] Header actions stay aligned in view mode.
-- [x] Header actions stay aligned in edit mode.
-- [x] Edit controls scroll with the table content when needed.
+## Renderizacoes por template
 
-### Cell editing and persistence
+- [ ] Nota rapida abre com visualizacao de nota.
+- [ ] Checklist abre com visualizacao de checklist.
+- [ ] Checkbox do checklist alterna em visualizacao.
+- [ ] Estado do checkbox permanece ao reabrir a tabela.
+- [ ] Compras abre como tabela compacta.
+- [ ] Inventario abre como tabela compacta.
+- [ ] Financas abre como tabela compacta.
+- [ ] Estoque abre como tabela compacta.
+- [ ] Tabela larga permite rolagem horizontal.
+- [ ] Tabela alta permite rolagem vertical.
 
-- [x] Edit a text cell.
-- [x] Tap "Feito".
-- [x] Reopen the table.
-- [x] Edited text remains saved.
-- [x] Close and reopen the app.
-- [x] Edited text remains saved.
-- [x] Empty text cells render with a readable fallback.
+## Compartilhamento e exportacao por tabela
 
-### Rows
+- [ ] Compartilhar mensagem abre o seletor do Android.
+- [ ] Mensagem compartilhada usa formato legivel.
+- [ ] Mensagem preserva ordem das colunas.
+- [ ] Mensagem preserva ordem das linhas.
+- [ ] CSV abre o seletor do Android.
+- [ ] CSV tem cabecalho.
+- [ ] CSV preserva ordem de colunas e linhas.
+- [ ] CSV trata virgula, aspas e quebra de linha sem corromper arquivo.
+- [ ] PDF abre o seletor do Android.
+- [ ] PDF abre em visualizador de PDF.
+- [ ] PDF inclui titulo da tabela.
+- [ ] PDF continua legivel com nome longo.
+- [ ] Exportar tabela vazia ou com celulas vazias nao causa crash.
 
-- [x] Add a row.
-- [x] Edit a cell in the new row.
-- [x] Tap "Feito".
-- [x] Reopen the table.
-- [x] New row remains saved.
-- [x] New row value remains saved.
-- [x] Delete a row.
-- [x] Tap "Feito".
-- [x] Reopen the table.
-- [x] Deleted row does not return.
+## Lixeira
 
-### Columns
+- [ ] Mover tabela para lixeira pede confirmacao.
+- [ ] Cancelar mantem a tabela na Home.
+- [ ] Confirmar remove a tabela da Home.
+- [ ] Snackbar de desfazer restaura a tabela.
+- [ ] Tabela movida aparece na lixeira.
+- [ ] Restaurar pela lixeira devolve a tabela para Home.
+- [ ] Excluir definitivamente pede confirmacao.
+- [ ] Excluir definitivamente remove a tabela da lixeira.
+- [ ] Esvaziar lixeira pede confirmacao.
+- [ ] Esvaziar lixeira remove todos os itens da lixeira.
+- [ ] Home e lixeira continuam sem crash apos esvaziar.
 
-- [x] Rename a text column.
-- [x] Tap "Feito".
-- [x] Reopen the table.
-- [x] Renamed column remains saved.
-- [x] Add a text column.
-- [x] Edit a cell in the new text column.
-- [x] Reopen the table.
-- [x] New text column and value remain saved.
-- [x] Add a checkbox column.
-- [x] Toggle at least one checkbox.
-- [x] Reopen the table.
-- [x] Checkbox values remain saved.
-- [x] Delete a column.
-- [x] Reopen the table.
-- [x] Deleted column and its cells do not return.
+## Backup manual
 
-### Checklist rendering
+- [ ] `Salvar backup` abre o seletor de arquivo do Android.
+- [ ] Salvar gera arquivo `guild-grid-backup.gnt`.
+- [ ] Arquivo salvo nao fica vazio.
+- [ ] Arquivo contem `version`, `tables`, `columns`, `rows`, `cells` e `folders`.
+- [ ] Restaurar abre o seletor de arquivo do Android.
+- [ ] Escolher backup valido mostra confirmacao antes de substituir dados.
+- [ ] Cancelar confirmacao nao altera os dados atuais.
+- [ ] Confirmar backup valido restaura tabelas, colunas, linhas e celulas.
+- [ ] Backup restaurado preserva favoritos.
+- [ ] Backup restaurado preserva itens na lixeira quando existirem no arquivo.
+- [ ] Backup de versao incompativel mostra mensagem clara.
+- [ ] Arquivo invalido mostra mensagem clara.
+- [ ] Falha de restauracao informa que os dados nao foram alterados.
 
-- [x] Checklist template opens as a checklist in view mode.
-- [x] Checklist item checkbox can be toggled in view mode.
-- [x] Checklist item state persists after reopening the table.
-- [x] A custom table with exactly one checkbox column and one text column renders as checklist.
-- [x] Adding a third column to that custom table returns it to compact table rendering.
-- [x] Checkbox cells in compact table rendering stay centered.
+## Persistencia e reinicio
 
-### Quick note rendering
+- [ ] Fechar e reabrir o app preserva tabelas criadas.
+- [ ] Fechar e reabrir preserva edicoes de celulas.
+- [ ] Fechar e reabrir preserva favoritos.
+- [ ] Fechar e reabrir preserva lixeira.
+- [ ] Fechar e reabrir preserva restauracao de backup.
+- [ ] Reiniciar processo do app nao perde dados salvos.
 
-- [x] Quick note template opens in a note-like view.
-- [x] Empty quick note content shows a readable fallback.
-- [x] Edited quick note content persists after reopening the table.
+## Estabilidade visual
 
-### Compact table rendering
+- [ ] Home nao tem botoes sobrepostos em tela pequena.
+- [ ] Cards da Home mantem textos dentro dos limites.
+- [ ] Tela de criacao nao corta cards de template.
+- [ ] Tela de tabela nao sobrepoe cabecalho e conteudo.
+- [ ] Teclado aberto nao impede editar celulas essenciais.
+- [ ] Dialogos de confirmacao cabem na tela.
+- [ ] Snackbars nao cobrem permanentemente a acao principal.
+- [ ] Tema claro continua legivel.
+- [ ] Tema escuro continua legivel.
 
-- [x] Shopping table renders as compact table.
-- [x] Inventory table renders as compact table.
-- [x] Finance table renders as compact table.
-- [x] Stock table renders as compact table.
-- [x] Wide tables can be horizontally scrolled.
-- [x] Tall tables can be vertically scrolled.
+## Criterio de aprovacao
 
-### TXT sharing
+O MVP pode seguir para documentacao/status quando:
 
-- [x] Open a normal table with data.
-- [x] Tap "Compartilhar como TXT".
-- [x] Android share sheet opens.
-- [x] Shared TXT file has a readable file name.
-- [x] Shared TXT content includes the table title.
-- [x] Shared TXT content respects column order.
-- [x] Shared TXT content respects row order.
-- [x] Checklist TXT uses checklist-style markers.
-- [x] Empty rows or blank cells have readable fallbacks.
+- [ ] Todos os fluxos principais acima passam.
+- [ ] Bugs bloqueadores foram corrigidos.
+- [ ] Bugs nao bloqueadores foram registrados.
+- [ ] Pelo menos um backup foi salvo e restaurado com sucesso.
+- [ ] Pelo menos um fluxo de lixeira foi testado ate exclusao definitiva.
+- [ ] Pelo menos uma exportacao foi testada em cada formato disponivel.
 
-### CSV sharing
+## Registro de achados
 
-- [x] Open a normal table with data.
-- [x] Tap "Compartilhar como CSV".
-- [x] Android share sheet opens.
-- [x] Shared CSV file has a readable file name.
-- [x] CSV includes column headers.
-- [x] CSV respects column order.
-- [x] CSV respects row order.
-- [x] CSV opens in a spreadsheet app.
-- [x] Values with comma, quote or line break remain valid CSV.
-- [x] Boolean values export consistently.
+Use esta area durante a rodada de testes:
 
-### PDF sharing
+```text
+Data:
+Ambiente:
+Build:
 
-- [x] Open a normal table with data.
-- [x] Tap "Compartilhar como PDF".
-- [x] Android share sheet opens.
-- [x] Shared PDF file has a readable file name.
-- [x] PDF opens in a PDF viewer.
-- [x] PDF includes the table title.
-- [x] PDF includes column headers.
-- [x] PDF respects column order.
-- [x] PDF respects row order.
-- [x] PDF remains readable for a small table.
-- [x] PDF does not crash on empty rows or blank cells.
+Achado:
+Passos:
+Esperado:
+Obtido:
+Severidade:
+Status:
+```
 
-### Stability edge cases
+## Observacoes
 
-- [x] Create a table with a very short name.
-- [x] Create a table with a long name.
-- [x] Create a table with spaces and symbols in the name.
-- [x] Share TXT from a table with a long name.
-- [x] Share CSV from a table with a long name.
-- [x] Share PDF from a table with a long name.
-  - Achado corrigido: o titulo longo do PDF quebrava fora da area util da pagina.
-- [x] Delete the last visible table.
-- [x] Home returns to empty state.
-- [x] Rotate device or emulator if orientation is enabled.
-- [x] App does not lose saved data after process restart.
-
-## Known limitations
-
-These are intentionally postponed:
-
-- No search yet.
-- No favorites yet.
-- No duplicate table action yet.
-- No trash/restore flow yet.
-- No folders yet.
-- No manual backup/restore yet.
-- No automated tests for the MVP flow yet.
-- Export/share failures still have limited user-facing feedback.
-- `MockTableColumn` and `MockTableRow` names still represent real UI models and should be renamed later.
-
-## Notes
-
-This checklist is the stabilization gate before starting the organization phase.
-
-If a core MVP flow fails here, fix it before adding search, favorites, duplicate, trash or folders.
+- Nao adicionar novos recursos durante esta fase sem necessidade real.
+- Cada bug encontrado deve virar um commit pequeno e verificavel.
+- A checklist deve ser atualizada quando o comportamento esperado mudar.
