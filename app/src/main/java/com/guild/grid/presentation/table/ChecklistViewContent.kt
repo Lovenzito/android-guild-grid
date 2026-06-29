@@ -2,15 +2,17 @@ package com.guild.grid.presentation.table
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 @Composable
 fun ChecklistViewContent(
@@ -46,67 +49,163 @@ fun ChecklistViewContent(
     }
 
     if (visibleRows.isEmpty()) {
-        Text(
-            text = "Nenhum item ainda.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f)
-        )
+        ChecklistEmptyState()
         return
     }
 
+    val completedCount = visibleRows.count { row ->
+        row.values[booleanColumn.id].equals("true", ignoreCase = true)
+    }
+    val completionProgress = completedCount.toFloat() / visibleRows.size.toFloat()
+
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(0.dp),
+        contentPadding = PaddingValues(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(
-            items = visibleRows,
-            key = { row -> row.id }
-        ) { row ->
-            val checked = row.values[booleanColumn.id]
-                .equals("true", ignoreCase = true)
+        item {
+            ChecklistProgressSummary(
+                completedCount = completedCount,
+                totalCount = visibleRows.size,
+                progress = completionProgress
+            )
+        }
 
-            val itemText = row.values[textColumn.id].orEmpty().trim()
-
-            Column(
-                modifier = Modifier.fillMaxWidth()
+        item {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .padding(end = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Checkbox(
-                        checked = checked,
-                        onCheckedChange = { newValue ->
-                            onBooleanCellToggle(row.id, booleanColumn.id, newValue)
-                        }
-                    )
+                    visibleRows.forEachIndexed { index, row ->
+                        val checked = row.values[booleanColumn.id]
+                            .equals("true", ignoreCase = true)
 
-                    Text(
-                        modifier = Modifier.weight(1f),
-                        text = itemText,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (checked) {
-                            MaterialTheme.colorScheme.onBackground.copy(alpha = 0.56f)
-                        } else {
-                            MaterialTheme.colorScheme.onBackground
-                        },
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
-                        textDecoration = if (checked) {
-                            TextDecoration.LineThrough
-                        } else {
-                            TextDecoration.None
+                        ChecklistItemRow(
+                            checked = checked,
+                            itemText = row.values[textColumn.id].orEmpty().trim(),
+                            onCheckedChange = { newValue ->
+                                onBooleanCellToggle(row.id, booleanColumn.id, newValue)
+                            }
+                        )
+
+                        if (index < visibleRows.lastIndex) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(start = 56.dp),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                            )
                         }
-                    )
+                    }
                 }
-
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.10f)
-                )
             }
+        }
+    }
+}
+
+@Composable
+private fun ChecklistProgressSummary(
+    completedCount: Int,
+    totalCount: Int,
+    progress: Float
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = "$completedCount de $totalCount concluídos",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f)
+            )
+
+            Text(
+                text = "${(progress * 100).roundToInt()}%",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f)
+            )
+        }
+
+        LinearProgressIndicator(
+            modifier = Modifier.fillMaxWidth(),
+            progress = { progress },
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f)
+        )
+    }
+}
+
+@Composable
+private fun ChecklistItemRow(
+    checked: Boolean,
+    itemText: String,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .padding(end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
+
+        Text(
+            modifier = Modifier.weight(1f),
+            text = itemText,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (checked) {
+                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.56f)
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            textDecoration = if (checked) {
+                TextDecoration.LineThrough
+            } else {
+                TextDecoration.None
+            }
+        )
+    }
+}
+
+@Composable
+private fun ChecklistEmptyState() {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 120.dp),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = "Checklist vazio",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Text(
+                text = "Toque em Editar para adicionar itens.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
