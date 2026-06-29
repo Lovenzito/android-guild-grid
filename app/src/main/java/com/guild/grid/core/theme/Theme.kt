@@ -6,10 +6,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-private val LightColorScheme = darkColorScheme(
+private val LightColorScheme = lightColorScheme(
     primary = GuildBlue,
     onPrimary = GuildTextOnAccent,
     secondary = GuildBlueDark,
@@ -21,12 +22,12 @@ private val LightColorScheme = darkColorScheme(
     surfaceVariant = GuildBlueSurface,
     onSurfaceVariant = GuildTextMutedLight,
     primaryContainer = GuildBlueSoft,
-    onPrimaryContainer = GuildTextLight,
+    onPrimaryContainer = GuildBlueDark,
     outline = GuildBorderLight,
     outlineVariant = GuildBorderSubtleLight,
-    surfaceContainer = GuildBlueSurface,
-    surfaceContainerHigh = GuildSurfaceDarkHigh,
-    surfaceContainerHighest = GuildBorderSubtleLight,
+    surfaceContainer = GuildSurfaceLight,
+    surfaceContainerHigh = GuildSurfaceLightHigh,
+    surfaceContainerHighest = GuildBlueSurface,
     error = GuildDanger,
     onError = GuildTextOnAccent
 )
@@ -40,13 +41,13 @@ private val DarkColorScheme = darkColorScheme(
     onBackground = GuildTextDark,
     surface = GuildSurfaceDark,
     onSurface = GuildTextDark,
-    surfaceVariant = GuildBlueSurface,
+    surfaceVariant = GuildBlueSurfaceDark,
     onSurfaceVariant = GuildTextMutedDark,
-    primaryContainer = GuildBlueSoft,
+    primaryContainer = GuildBlueSoftDark,
     onPrimaryContainer = GuildTextDark,
     outline = GuildBorderDark,
-    outlineVariant = GuildBorderSubtleLight,
-    surfaceContainer = GuildBlueSurface,
+    outlineVariant = GuildBorderSubtleDark,
+    surfaceContainer = GuildBlueSurfaceDark,
     surfaceContainerHigh = GuildSurfaceDarkHigh,
     surfaceContainerHighest = GuildBorderDark,
     error = GuildDanger,

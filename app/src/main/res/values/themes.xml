@@ -10,11 +10,11 @@
         <item name="colorSecondaryVariant">@color/guild_primary_dark</item>
         <item name="colorOnSecondary">@color/guild_on_primary</item>
         <!-- Status bar color. -->
-        <item name="android:statusBarColor">@color/guild_background</item>
-        <item name="android:navigationBarColor">@color/guild_background</item>
-        <item name="android:windowBackground">@color/guild_background</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:statusBarColor">@color/guild_background_light</item>
+        <item name="android:navigationBarColor">@color/guild_background_light</item>
+        <item name="android:windowBackground">@color/guild_background_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:forceDarkAllowed">false</item>
         <!-- Customize your theme here. -->
     </style>
