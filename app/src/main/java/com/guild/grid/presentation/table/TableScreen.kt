@@ -406,6 +406,8 @@ fun TableScreen(
                         onEditClick = {
                             mode = TableScreenMode.EDIT
                         },
+                        onAddColumnClick = ::addColumn,
+                        onAddBooleanColumnClick = ::addBooleanColumn,
                         onShareMessageClick = {
                             TableShareHelper.shareTableAsMessage(
                                 context = context,
@@ -458,6 +460,8 @@ fun TableScreen(
                         onEditClick = {
                             mode = TableScreenMode.EDIT
                         },
+                        onAddColumnClick = ::addColumn,
+                        onAddBooleanColumnClick = ::addBooleanColumn,
                         onShareMessageClick = {
                             TableShareHelper.shareTableAsMessage(
                                 context = context,
@@ -510,6 +514,8 @@ fun TableScreen(
                         onEditClick = {
                             mode = TableScreenMode.EDIT
                         },
+                        onAddColumnClick = ::addColumn,
+                        onAddBooleanColumnClick = ::addBooleanColumn,
                         onShareMessageClick = {
                             TableShareHelper.shareTableAsMessage(
                                 context = context,
@@ -560,8 +566,6 @@ fun TableScreen(
                         onColumnNameChange = ::renameColumn,
                         onCellValueChange = ::updateCell,
                         onAddRowClick = ::addRow,
-                        onAddColumnClick = ::addColumn,
-                        onAddBooleanColumnClick = ::addBooleanColumn,
                         onDeleteRowClick = ::deleteRow,
                         onDeleteColumnClick = ::deleteColumn,
                         header = {
@@ -576,6 +580,8 @@ fun TableScreen(
                                 onEditClick = {
                                     mode = TableScreenMode.EDIT
                                 },
+                                onAddColumnClick = ::addColumn,
+                                onAddBooleanColumnClick = ::addBooleanColumn,
                                 onShareMessageClick = {
                                     TableShareHelper.shareTableAsMessage(
                                         context = context,
@@ -621,6 +627,8 @@ private fun TableHeader(
     onRenameClick: () -> Unit,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
+    onAddColumnClick: () -> Unit,
+    onAddBooleanColumnClick: () -> Unit,
     onShareMessageClick: () -> Unit,
     onShareCsvClick: () -> Unit,
     onSharePdfClick: () -> Unit,
@@ -692,6 +700,20 @@ private fun TableHeader(
                                 text = { Text("Renomear tabela") },
                                 onClick = {
                                     onRenameClick()
+                                    onMenuToggle(false)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Adicionar coluna de texto") },
+                                onClick = {
+                                    onAddColumnClick()
+                                    onMenuToggle(false)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Adicionar coluna de checkbox") },
+                                onClick = {
+                                    onAddBooleanColumnClick()
                                     onMenuToggle(false)
                                 }
                             )

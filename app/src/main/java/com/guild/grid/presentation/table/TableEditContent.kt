@@ -33,8 +33,6 @@ fun TableEditContent(
     onColumnNameChange: (columnId: String, name: String) -> Unit,
     onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit,
     onAddRowClick: () -> Unit,
-    onAddColumnClick: () -> Unit,
-    onAddBooleanColumnClick: () -> Unit,
     onDeleteRowClick: (rowId: String) -> Unit,
     onDeleteColumnClick: (columnId: String) -> Unit,
     header: (@Composable () -> Unit)? = null,
@@ -108,14 +106,6 @@ fun TableEditContent(
                 ) {
                     Button(onClick = onAddRowClick) {
                         Text(text = "+ Linha")
-                    }
-
-                    OutlinedButton(onClick = onAddColumnClick) {
-                        Text(text = "+ Coluna")
-                    }
-
-                    OutlinedButton(onClick = onAddBooleanColumnClick) {
-                        Text(text = "+ Checkbox")
                     }
                 }
             }
