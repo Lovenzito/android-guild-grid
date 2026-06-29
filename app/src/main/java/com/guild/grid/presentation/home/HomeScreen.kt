@@ -1,7 +1,12 @@
 package com.guild.grid.presentation.home
 
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,13 +35,18 @@ import com.guild.grid.presentation.components.GuildSectionTitle
 import com.guild.grid.presentation.components.GuildEmptyState
 import com.guild.grid.presentation.components.GuildTableCard
 import com.guild.grid.presentation.components.GuildScreenHeader
+import com.guild.grid.presentation.components.GuildSecondaryButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import com.guild.grid.presentation.components.GuildConfirmDialog
 import kotlinx.coroutines.launch
+
+private const val BackupDocumentMimeType = "application/octet-stream"
+private const val BackupDocumentName = "guild-grid-backup.gnt"
 
 data class HomeTableItem(
     val id: String,
@@ -52,6 +62,7 @@ fun HomeScreen(
     tables: List<HomeTableItem>,
     onCreateTableClick: () -> Unit,
     onTrashClick: () -> Unit,
+    onExportBackupClick: ((String) -> Unit, () -> Unit) -> Unit,
     onTableClick: (String) -> Unit,
     onDuplicateTableClick: (String, () -> Unit) -> Unit,
     onMoveTableToTrashClick: (String, () -> Unit) -> Unit,
@@ -70,12 +81,38 @@ fun HomeScreen(
         SnackbarHostState()
     }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     fun showFeedback(message: String) {
         coroutineScope.launch {
             snackbarHostState.showSnackbar(
                 message = message,
                 withDismissAction = true
+            )
+        }
+    }
+
+    val createBackupDocumentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument(BackupDocumentMimeType)
+    ) { uri ->
+        if (uri != null) {
+            onExportBackupClick(
+                { backupContent ->
+                    val wasSaved = writeBackupDocument(
+                        context = context,
+                        uri = uri,
+                        content = backupContent
+                    )
+
+                    if (wasSaved) {
+                        showFeedback("Backup salvo.")
+                    } else {
+                        showFeedback("Nao foi possivel salvar o backup.")
+                    }
+                },
+                {
+                    showFeedback("Nao foi possivel gerar o backup.")
+                }
             )
         }
     }
@@ -145,6 +182,9 @@ fun HomeScreen(
                 HomeHeader(
                     onCreateTableClick = onCreateTableClick,
                     onTrashClick = onTrashClick,
+                    onExportBackupClick = {
+                        createBackupDocumentLauncher.launch(BackupDocumentName)
+                    },
                     showCreateButton = tables.isNotEmpty()
                 )
             }
@@ -261,6 +301,21 @@ fun HomeScreen(
     }
 }
 
+private fun writeBackupDocument(
+    context: Context,
+    uri: Uri,
+    content: String
+): Boolean {
+    return runCatching {
+        val outputStream = context.contentResolver.openOutputStream(uri)
+            ?: error("Could not open backup document.")
+
+        outputStream.use { stream ->
+            stream.write(content.toByteArray(Charsets.UTF_8))
+        }
+    }.isSuccess
+}
+
 private fun LazyListScope.tableCardItems(
     tables: List<HomeTableItem>,
     onTableClick: (String) -> Unit,
@@ -298,6 +353,7 @@ private fun LazyListScope.tableCardItems(
 private fun HomeHeader(
     onCreateTableClick: () -> Unit,
     onTrashClick: () -> Unit,
+    onExportBackupClick: () -> Unit,
     showCreateButton: Boolean
 )  {
     Column(
@@ -307,13 +363,20 @@ private fun HomeHeader(
             title = "Guild Grid",
             description = "Tabelas, listas e notas estruturadas. Offline, simples e rápido.",
             action = {
-                IconButton(
-                    onClick = onTrashClick
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Abrir lixeira"
+                Row {
+                    GuildSecondaryButton(
+                        text = "Backup",
+                        onClick = onExportBackupClick
                     )
+
+                    IconButton(
+                        onClick = onTrashClick
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Abrir lixeira"
+                        )
+                    }
                 }
             }
         )

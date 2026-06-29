@@ -49,6 +49,15 @@ interface CellDao {
         """
         SELECT *
         FROM table_cells
+        ORDER BY tableId ASC, rowId ASC, columnId ASC, id ASC
+        """
+    )
+    suspend fun getCellsForBackup(): List<CellEntity>
+
+    @Query(
+        """
+        SELECT *
+        FROM table_cells
         WHERE rowId = :rowId
         """
     )

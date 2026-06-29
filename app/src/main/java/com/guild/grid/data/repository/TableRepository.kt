@@ -1,5 +1,10 @@
 package com.guild.grid.data.repository
 
+import com.guild.grid.data.backup.BackupCell
+import com.guild.grid.data.backup.BackupColumn
+import com.guild.grid.data.backup.BackupRow
+import com.guild.grid.data.backup.BackupTable
+import com.guild.grid.data.backup.GuildGridBackup
 import com.guild.grid.data.local.database.GuildGridDatabase
 import com.guild.grid.data.local.entity.CellEntity
 import com.guild.grid.data.local.entity.ColumnEntity
@@ -37,6 +42,25 @@ class TableRepository(
 
     suspend fun getTableById(tableId: String): TableEntity? {
         return tableDao.getTableById(tableId)
+    }
+
+    suspend fun createBackup(): GuildGridBackup {
+        return database.withTransaction {
+            GuildGridBackup(
+                tables = tableDao.getTablesForBackup().map { table ->
+                    table.toBackupTable()
+                },
+                columns = columnDao.getColumnsForBackup().map { column ->
+                    column.toBackupColumn()
+                },
+                rows = rowDao.getRowsForBackup().map { row ->
+                    row.toBackupRow()
+                },
+                cells = cellDao.getCellsForBackup().map { cell ->
+                    cell.toBackupCell()
+                }
+            )
+        }
     }
 
     suspend fun insertTable(table: TableEntity) {
@@ -603,4 +627,53 @@ class TableRepository(
         return tableId
     }
 
+}
+
+private fun TableEntity.toBackupTable(): BackupTable {
+    return BackupTable(
+        id = id,
+        name = name,
+        templateKey = templateKey,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        deletedAt = deletedAt,
+        folderId = folderId,
+        isFavorite = isFavorite
+    )
+}
+
+private fun ColumnEntity.toBackupColumn(): BackupColumn {
+    return BackupColumn(
+        id = id,
+        tableId = tableId,
+        name = name,
+        type = type,
+        position = position,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        deletedAt = deletedAt
+    )
+}
+
+private fun RowEntity.toBackupRow(): BackupRow {
+    return BackupRow(
+        id = id,
+        tableId = tableId,
+        position = position,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        deletedAt = deletedAt
+    )
+}
+
+private fun CellEntity.toBackupCell(): BackupCell {
+    return BackupCell(
+        id = id,
+        tableId = tableId,
+        rowId = rowId,
+        columnId = columnId,
+        value = value,
+        createdAt = createdAt,
+        updatedAt = updatedAt
+    )
 }

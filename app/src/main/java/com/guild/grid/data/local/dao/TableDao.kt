@@ -52,6 +52,15 @@ interface TableDao {
     )
     suspend fun getTableById(tableId: String): TableEntity?
 
+    @Query(
+        """
+        SELECT *
+        FROM tables
+        ORDER BY updatedAt DESC, id ASC
+        """
+    )
+    suspend fun getTablesForBackup(): List<TableEntity>
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertTable(table: TableEntity)
 

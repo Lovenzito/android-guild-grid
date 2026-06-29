@@ -33,6 +33,15 @@ interface RowDao {
     )
     suspend fun getRowsByTableId(tableId: String): List<RowEntity>
 
+    @Query(
+        """
+        SELECT *
+        FROM table_rows
+        ORDER BY tableId ASC, position ASC, id ASC
+        """
+    )
+    suspend fun getRowsForBackup(): List<RowEntity>
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertRow(row: RowEntity)
 

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import com.guild.grid.data.local.database.GuildGridDatabaseProvider
 import com.guild.grid.data.repository.TableRepository
 import com.guild.grid.domain.usecase.DuplicateTableUseCase
+import com.guild.grid.domain.usecase.ExportLocalBackupUseCase
 import com.guild.grid.domain.usecase.MoveTableToTrashUseCase
 import com.guild.grid.domain.usecase.RestoreTableFromTrashUseCase
 import com.guild.grid.domain.usecase.SetTableFavoriteUseCase
@@ -24,6 +25,7 @@ class HomeViewModelFactory(
             val database = GuildGridDatabaseProvider.getDatabase(context.applicationContext)
             val tableRepository = TableRepository(database)
             val duplicateTableUseCase = DuplicateTableUseCase(tableRepository)
+            val exportLocalBackupUseCase = ExportLocalBackupUseCase(tableRepository)
             val moveTableToTrashUseCase = MoveTableToTrashUseCase(tableRepository)
             val restoreTableFromTrashUseCase = RestoreTableFromTrashUseCase(tableRepository)
             val setTableFavoriteUseCase = SetTableFavoriteUseCase(tableRepository)
@@ -31,6 +33,7 @@ class HomeViewModelFactory(
             return HomeViewModel(
                 tableRepository = tableRepository,
                 duplicateTableUseCase = duplicateTableUseCase,
+                exportLocalBackupUseCase = exportLocalBackupUseCase,
                 moveTableToTrashUseCase = moveTableToTrashUseCase,
                 restoreTableFromTrashUseCase = restoreTableFromTrashUseCase,
                 setTableFavoriteUseCase = setTableFavoriteUseCase

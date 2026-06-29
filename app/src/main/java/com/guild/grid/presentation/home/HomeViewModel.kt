@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import com.guild.grid.domain.usecase.DuplicateTableUseCase
+import com.guild.grid.domain.usecase.ExportLocalBackupUseCase
 import com.guild.grid.domain.usecase.MoveTableToTrashUseCase
 import com.guild.grid.domain.usecase.RestoreTableFromTrashUseCase
 import com.guild.grid.domain.usecase.SetTableFavoriteUseCase
@@ -21,6 +22,7 @@ data class HomeUiState(
 class HomeViewModel(
     tableRepository: TableRepository,
     private val duplicateTableUseCase: DuplicateTableUseCase,
+    private val exportLocalBackupUseCase: ExportLocalBackupUseCase,
     private val moveTableToTrashUseCase: MoveTableToTrashUseCase,
     private val restoreTableFromTrashUseCase: RestoreTableFromTrashUseCase,
     private val setTableFavoriteUseCase: SetTableFavoriteUseCase
@@ -97,6 +99,21 @@ class HomeViewModel(
                 restoreTableFromTrashUseCase(tableId)
             }.onSuccess {
                 onRestored()
+            }
+        }
+    }
+
+    fun exportBackup(
+        onExported: (String) -> Unit,
+        onFailed: () -> Unit
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                exportLocalBackupUseCase()
+            }.onSuccess { backupContent ->
+                onExported(backupContent)
+            }.onFailure {
+                onFailed()
             }
         }
     }

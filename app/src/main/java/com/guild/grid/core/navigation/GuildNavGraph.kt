@@ -73,6 +73,12 @@ fun GuildNavGraph(
                 onTrashClick = {
                     navController.navigate(GuildRoutes.TRASH)
                 },
+                onExportBackupClick = { onExported, onFailed ->
+                    homeViewModel.exportBackup(
+                        onExported = onExported,
+                        onFailed = onFailed
+                    )
+                },
                 onTableClick = { tableId ->
                     navController.navigate(GuildRoutes.tableDetail(tableId))
                 },

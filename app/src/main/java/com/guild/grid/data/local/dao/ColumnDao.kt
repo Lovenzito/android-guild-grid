@@ -33,6 +33,15 @@ interface ColumnDao {
     )
     suspend fun getColumnsByTableId(tableId: String): List<ColumnEntity>
 
+    @Query(
+        """
+        SELECT *
+        FROM table_columns
+        ORDER BY tableId ASC, position ASC, id ASC
+        """
+    )
+    suspend fun getColumnsForBackup(): List<ColumnEntity>
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertColumn(column: ColumnEntity)
 
