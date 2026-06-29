@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,6 +64,7 @@ fun HomeScreen(
     onCreateTableClick: () -> Unit,
     onTrashClick: () -> Unit,
     onExportBackupClick: ((String) -> Unit, () -> Unit) -> Unit,
+    onImportBackupClick: (String, () -> Unit, () -> Unit) -> Unit,
     onTableClick: (String) -> Unit,
     onDuplicateTableClick: (String, () -> Unit) -> Unit,
     onMoveTableToTrashClick: (String, () -> Unit) -> Unit,
@@ -73,6 +75,9 @@ fun HomeScreen(
 
     var tablePendingMoveToTrash by remember {
         mutableStateOf<HomeTableItem?>(null)
+    }
+    var backupPendingImport by remember {
+        mutableStateOf<String?>(null)
     }
     var searchQuery by rememberSaveable {
         mutableStateOf("")
@@ -89,6 +94,23 @@ fun HomeScreen(
                 message = message,
                 withDismissAction = true
             )
+        }
+    }
+
+    val openBackupDocumentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            val backupContent = readBackupDocument(
+                context = context,
+                uri = uri
+            )
+
+            if (backupContent == null) {
+                showFeedback("Nao foi possivel ler o backup.")
+            } else {
+                backupPendingImport = backupContent
+            }
         }
     }
 
@@ -118,6 +140,7 @@ fun HomeScreen(
     }
 
     val pendingTable = tablePendingMoveToTrash
+    val pendingBackupContent = backupPendingImport
     val normalizedSearchQuery = searchQuery.trim()
     val visibleTables = remember(tables, normalizedSearchQuery) {
         if (normalizedSearchQuery.isBlank()) {
@@ -174,6 +197,31 @@ fun HomeScreen(
         )
     }
 
+    if (pendingBackupContent != null) {
+        GuildConfirmDialog(
+            title = "Restaurar backup?",
+            message = "Os dados atuais serao substituidos pelo arquivo escolhido.",
+            confirmText = "Restaurar",
+            dismissText = "Cancelar",
+            isDestructive = true,
+            onConfirm = {
+                onImportBackupClick(
+                    pendingBackupContent,
+                    {
+                        showFeedback("Backup restaurado.")
+                    },
+                    {
+                        showFeedback("Nao foi possivel restaurar o backup.")
+                    }
+                )
+                backupPendingImport = null
+            },
+            onDismiss = {
+                backupPendingImport = null
+            }
+        )
+    }
+
     Box(
         modifier = modifier.fillMaxSize()
     ) {
@@ -184,6 +232,9 @@ fun HomeScreen(
                     onTrashClick = onTrashClick,
                     onExportBackupClick = {
                         createBackupDocumentLauncher.launch(BackupDocumentName)
+                    },
+                    onImportBackupClick = {
+                        openBackupDocumentLauncher.launch(arrayOf(BackupDocumentMimeType, "*/*"))
                     },
                     showCreateButton = tables.isNotEmpty()
                 )
@@ -316,6 +367,20 @@ private fun writeBackupDocument(
     }.isSuccess
 }
 
+private fun readBackupDocument(
+    context: Context,
+    uri: Uri
+): String? {
+    return runCatching {
+        val inputStream = context.contentResolver.openInputStream(uri)
+            ?: error("Could not open backup document.")
+
+        inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+            reader.readText()
+        }
+    }.getOrNull()
+}
+
 private fun LazyListScope.tableCardItems(
     tables: List<HomeTableItem>,
     onTableClick: (String) -> Unit,
@@ -354,6 +419,7 @@ private fun HomeHeader(
     onCreateTableClick: () -> Unit,
     onTrashClick: () -> Unit,
     onExportBackupClick: () -> Unit,
+    onImportBackupClick: () -> Unit,
     showCreateButton: Boolean
 )  {
     Column(
@@ -363,26 +429,39 @@ private fun HomeHeader(
             title = "Guild Grid",
             description = "Tabelas, listas e notas estruturadas. Offline, simples e rápido.",
             action = {
-                Row {
-                    GuildSecondaryButton(
-                        text = "Backup",
-                        onClick = onExportBackupClick
+                IconButton(
+                    onClick = onTrashClick
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Abrir lixeira"
                     )
-
-                    IconButton(
-                        onClick = onTrashClick
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "Abrir lixeira"
-                        )
-                    }
                 }
             }
         )
 
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            GuildSecondaryButton(
+                modifier = Modifier.weight(1f),
+                text = "Salvar backup",
+                onClick = onExportBackupClick
+            )
+
+            GuildSecondaryButton(
+                modifier = Modifier.weight(1f),
+                text = "Restaurar",
+                onClick = onImportBackupClick
+            )
+        }
+
         if (showCreateButton) {
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             GuildFullWidthPrimaryButton(
                 text = "+ Nova tabela",

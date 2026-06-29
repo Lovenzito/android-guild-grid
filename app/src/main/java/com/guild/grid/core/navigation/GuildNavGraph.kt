@@ -79,6 +79,13 @@ fun GuildNavGraph(
                         onFailed = onFailed
                     )
                 },
+                onImportBackupClick = { content, onImported, onFailed ->
+                    homeViewModel.importBackup(
+                        content = content,
+                        onImported = onImported,
+                        onFailed = onFailed
+                    )
+                },
                 onTableClick = { tableId ->
                     navController.navigate(GuildRoutes.tableDetail(tableId))
                 },
