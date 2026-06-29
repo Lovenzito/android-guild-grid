@@ -65,7 +65,7 @@ class BackupJsonParserTest {
 
     @Test
     fun decodeRejectsUnsupportedVersion() {
-        val error = assertThrows(BackupValidationException::class.java) {
+        val error = assertThrows(UnsupportedBackupVersionException::class.java) {
             BackupJsonParser.decode(
                 content = """
                     {

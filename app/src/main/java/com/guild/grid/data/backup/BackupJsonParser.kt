@@ -1,8 +1,12 @@
 package com.guild.grid.data.backup
 
-class BackupValidationException(
+open class BackupValidationException(
     message: String
 ) : IllegalArgumentException(message)
+
+class UnsupportedBackupVersionException : BackupValidationException(
+    message = "Backup version is not supported."
+)
 
 object BackupJsonParser {
 
@@ -13,7 +17,7 @@ object BackupJsonParser {
 
         val version = root.requiredInt("version", "backup")
         if (version != GUILD_GRID_BACKUP_VERSION) {
-            throw BackupValidationException("Backup version is not supported.")
+            throw UnsupportedBackupVersionException()
         }
 
         return GuildGridBackup(

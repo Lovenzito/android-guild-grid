@@ -43,6 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.guild.grid.data.backup.BackupValidationException
+import com.guild.grid.data.backup.UnsupportedBackupVersionException
 import com.guild.grid.presentation.components.GuildConfirmDialog
 import kotlinx.coroutines.launch
 
@@ -64,7 +66,7 @@ fun HomeScreen(
     onCreateTableClick: () -> Unit,
     onTrashClick: () -> Unit,
     onExportBackupClick: ((String) -> Unit, () -> Unit) -> Unit,
-    onImportBackupClick: (String, () -> Unit, () -> Unit) -> Unit,
+    onImportBackupClick: (String, () -> Unit, (Throwable) -> Unit) -> Unit,
     onTableClick: (String) -> Unit,
     onDuplicateTableClick: (String, () -> Unit) -> Unit,
     onMoveTableToTrashClick: (String, () -> Unit) -> Unit,
@@ -210,8 +212,8 @@ fun HomeScreen(
                     {
                         showFeedback("Backup restaurado.")
                     },
-                    {
-                        showFeedback("Nao foi possivel restaurar o backup.")
+                    { error ->
+                        showFeedback(error.toBackupRestoreMessage())
                     }
                 )
                 backupPendingImport = null
@@ -379,6 +381,20 @@ private fun readBackupDocument(
             reader.readText()
         }
     }.getOrNull()
+}
+
+private fun Throwable.toBackupRestoreMessage(): String {
+    return when (this) {
+        is UnsupportedBackupVersionException -> {
+            "Backup criado por outra versao do app."
+        }
+        is BackupValidationException -> {
+            "Arquivo de backup invalido."
+        }
+        else -> {
+            "Nao foi possivel restaurar. Seus dados nao foram alterados."
+        }
+    }
 }
 
 private fun LazyListScope.tableCardItems(

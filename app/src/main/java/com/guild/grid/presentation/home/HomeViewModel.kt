@@ -123,15 +123,15 @@ class HomeViewModel(
     fun importBackup(
         content: String,
         onImported: () -> Unit,
-        onFailed: () -> Unit
+        onFailed: (Throwable) -> Unit
     ) {
         viewModelScope.launch {
             runCatching {
                 importLocalBackupUseCase(content)
             }.onSuccess {
                 onImported()
-            }.onFailure {
-                onFailed()
+            }.onFailure { error ->
+                onFailed(error)
             }
         }
     }
