@@ -240,7 +240,7 @@ private fun CompactTableOverflowHint() {
         horizontalArrangement = Arrangement.End
     ) {
         Text(
-            text = "Mais colunas >",
+            text = "Deslize para ver mais colunas >",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.64f)
         )

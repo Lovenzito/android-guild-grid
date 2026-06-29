@@ -1,6 +1,7 @@
 package com.guild.grid.presentation.table
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +62,8 @@ fun TableEditContent(
     val checklistTextColumn = columns.firstOrNull { column ->
         column.type != "boolean"
     }
+    val tableHorizontalScrollState = rememberScrollState()
+    val shouldShowTableScrollHint = columns.size > 2
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -112,6 +115,8 @@ fun TableEditContent(
                 item {
                     TableColumnEditor(
                         columns = columns,
+                        horizontalScrollState = tableHorizontalScrollState,
+                        showScrollHint = shouldShowTableScrollHint,
                         onColumnNameChange = onColumnNameChange,
                         onDeleteColumnClick = onDeleteColumnClick
                     )
@@ -132,6 +137,7 @@ fun TableEditContent(
                             index = index,
                             columns = columns,
                             row = row,
+                            horizontalScrollState = tableHorizontalScrollState,
                             onCellValueChange = onCellValueChange,
                             onDeleteRowClick = onDeleteRowClick
                         )
@@ -394,10 +400,11 @@ private fun ChecklistEditRow(
 @Composable
 private fun TableColumnEditor(
     columns: List<TableColumnUiModel>,
+    horizontalScrollState: ScrollState,
+    showScrollHint: Boolean,
     onColumnNameChange: (columnId: String, name: String) -> Unit,
     onDeleteColumnClick: (columnId: String) -> Unit
 ) {
-    val horizontalScrollState = rememberScrollState()
     val canDeleteColumns = columns.size > 1
 
     Column(
@@ -423,6 +430,12 @@ private fun TableColumnEditor(
                     onDeleteColumnClick = onDeleteColumnClick
                 )
             }
+        }
+
+        if (showScrollHint) {
+            TableEditScrollHint(
+                text = "Deslize para editar mais colunas >"
+            )
         }
     }
 }
@@ -485,11 +498,10 @@ private fun TableRowEditor(
     index: Int,
     columns: List<TableColumnUiModel>,
     row: TableRowUiModel,
+    horizontalScrollState: ScrollState,
     onCellValueChange: (rowId: String, columnId: String, value: String) -> Unit,
     onDeleteRowClick: (rowId: String) -> Unit
 ) {
-    val horizontalScrollState = rememberScrollState()
-
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -542,6 +554,24 @@ private fun TableRowEditor(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TableEditScrollHint(
+    text: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.64f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
