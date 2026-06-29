@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -122,9 +120,6 @@ fun TableScreen(
     }
 
     var menuExpanded by rememberSaveable(tableId) {
-        mutableStateOf(false)
-    }
-    var editorActionsExpanded by rememberSaveable(tableId) {
         mutableStateOf(false)
     }
 
@@ -242,7 +237,6 @@ fun TableScreen(
 
     fun finishEditing() {
         flushPendingTextCellUpdates()
-        editorActionsExpanded = false
         mode = TableScreenMode.VIEW
     }
 
@@ -560,88 +554,64 @@ fun TableScreen(
 
                 mode == TableScreenMode.EDIT -> {
                     val isQuickNote = resolvedTableKind == TableViewKind.QUICK_NOTE
+                    val isChecklist = resolvedTableKind == TableViewKind.CHECKLIST
 
-                    Box(
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        TableEditContent(
-                            columns = columns,
-                            rows = rows,
-                            isQuickNote = isQuickNote,
-                            onColumnNameChange = ::renameColumn,
-                            onCellValueChange = ::updateCell,
-                            onAddRowClick = ::addRow,
-                            onDeleteRowClick = ::deleteRow,
-                            onDeleteColumnClick = ::deleteColumn,
-                            header = {
-                                TableHeader(
-                                    tableName = tableName,
-                                    mode = mode,
-                                    onRenameClick = {
-                                        renameDraft = tableName
-                                        isRenameDialogVisible = true
-                                    },
-                                    onBackClick = onBackClick,
-                                    onEditClick = {
-                                        mode = TableScreenMode.EDIT
-                                    },
-                                    onShareMessageClick = {
-                                        TableShareHelper.shareTableAsMessage(
-                                            context = context,
-                                            tableName = tableName,
-                                            columns = columns,
-                                            rows = rows
-                                        )
-                                    },
-                                    onShareCsvClick = {
-                                        TableShareHelper.shareTableAsCsv(
-                                            context = context,
-                                            tableName = tableName,
-                                            columns = columns,
-                                            rows = rows
-                                        )
-                                    },
-                                    onSharePdfClick = {
-                                        TableShareHelper.shareTableAsPdf(
-                                            context = context,
-                                            tableName = tableName,
-                                            columns = columns,
-                                            rows = rows
-                                        )
-                                    },
-                                    onDoneClick = {
-                                        finishEditing()
-                                    },
-                                    menuExpanded = menuExpanded,
-                                    onMenuToggle = { expanded -> menuExpanded = expanded }
-                                )
-                            }
-                        )
-
-                        if (!isQuickNote) {
-                            TableEditorActionMenu(
-                                expanded = editorActionsExpanded,
-                                onExpandedChange = { expanded ->
-                                    editorActionsExpanded = expanded
+                    TableEditContent(
+                        columns = columns,
+                        rows = rows,
+                        isQuickNote = isQuickNote,
+                        isChecklist = isChecklist,
+                        onColumnNameChange = ::renameColumn,
+                        onCellValueChange = ::updateCell,
+                        onAddRowClick = ::addRow,
+                        onAddColumnClick = ::addColumn,
+                        onAddBooleanColumnClick = ::addBooleanColumn,
+                        onDeleteRowClick = ::deleteRow,
+                        onDeleteColumnClick = ::deleteColumn,
+                        header = {
+                            TableHeader(
+                                tableName = tableName,
+                                mode = mode,
+                                onRenameClick = {
+                                    renameDraft = tableName
+                                    isRenameDialogVisible = true
                                 },
-                                onAddRowClick = {
-                                    addRow()
-                                    editorActionsExpanded = false
+                                onBackClick = onBackClick,
+                                onEditClick = {
+                                    mode = TableScreenMode.EDIT
                                 },
-                                onAddColumnClick = {
-                                    addColumn()
-                                    editorActionsExpanded = false
+                                onShareMessageClick = {
+                                    TableShareHelper.shareTableAsMessage(
+                                        context = context,
+                                        tableName = tableName,
+                                        columns = columns,
+                                        rows = rows
+                                    )
                                 },
-                                onAddBooleanColumnClick = {
-                                    addBooleanColumn()
-                                    editorActionsExpanded = false
+                                onShareCsvClick = {
+                                    TableShareHelper.shareTableAsCsv(
+                                        context = context,
+                                        tableName = tableName,
+                                        columns = columns,
+                                        rows = rows
+                                    )
                                 },
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(bottom = 16.dp)
+                                onSharePdfClick = {
+                                    TableShareHelper.shareTableAsPdf(
+                                        context = context,
+                                        tableName = tableName,
+                                        columns = columns,
+                                        rows = rows
+                                    )
+                                },
+                                onDoneClick = {
+                                    finishEditing()
+                                },
+                                menuExpanded = menuExpanded,
+                                onMenuToggle = { expanded -> menuExpanded = expanded }
                             )
                         }
-                    }
+                    )
                 }
             }
         }
@@ -680,7 +650,7 @@ private fun TableHeader(
                         text = if (mode == TableScreenMode.VIEW) {
                             "Editar"
                         } else {
-                            "Feito"
+                            "Concluir"
                         }
                     )
                 }
@@ -735,55 +705,6 @@ private fun TableHeader(
             }
         }
     )
-}
-
-@Composable
-private fun TableEditorActionMenu(
-    expanded: Boolean,
-    onExpandedChange: (Boolean) -> Unit,
-    onAddRowClick: () -> Unit,
-    onAddColumnClick: () -> Unit,
-    onAddBooleanColumnClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-    ) {
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = {
-                onExpandedChange(false)
-            }
-        ) {
-            DropdownMenuItem(
-                text = { Text("Adicionar linha") },
-                onClick = onAddRowClick
-            )
-            DropdownMenuItem(
-                text = { Text("Adicionar coluna de texto") },
-                onClick = onAddColumnClick
-            )
-            DropdownMenuItem(
-                text = { Text("Adicionar coluna de checkbox") },
-                onClick = onAddBooleanColumnClick
-            )
-        }
-
-        ExtendedFloatingActionButton(
-            onClick = {
-                onExpandedChange(!expanded)
-            },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null
-                )
-            },
-            text = {
-                Text(text = "Adicionar")
-            }
-        )
-    }
 }
 
 @Composable
