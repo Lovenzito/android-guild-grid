@@ -3,6 +3,7 @@ package com.guild.grid.presentation.table
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -26,16 +28,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.guild.grid.presentation.components.GuildPrimaryButton
 import com.guild.grid.presentation.components.GuildScreenHeader
 import androidx.compose.runtime.LaunchedEffect
-import com.guild.grid.presentation.components.GuildSecondaryButton
 import com.guild.grid.presentation.components.GuildTextInputDialog
-import androidx.annotation.RequiresApi
-import android.os.Build
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -628,79 +627,79 @@ private fun TableHeader(
     menuExpanded: Boolean,
     onMenuToggle: (Boolean) -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        GuildScreenHeader(
-            title = tableName,
-            description = if (mode == TableScreenMode.VIEW) {
-                "Modo visualização"
-            } else {
-                "Modo edição"
-            },
-            onBackClick = onBackClick,
-            action = {
-                when {
-                    mode == TableScreenMode.EDIT -> {
-                        GuildSecondaryButton(
-                            text = "Renomear",
-                            onClick = onRenameClick,
+    GuildScreenHeader(
+        title = tableName,
+        onBackClick = onBackClick,
+        action = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = if (mode == TableScreenMode.VIEW) {
+                        onEditClick
+                    } else {
+                        onDoneClick
+                    }
+                ) {
+                    Text(
+                        text = if (mode == TableScreenMode.VIEW) {
+                            "Editar"
+                        } else {
+                            "Feito"
+                        }
+                    )
+                }
+
+                Box {
+                    IconButton(
+                        onClick = { onMenuToggle(!menuExpanded) }
+                    ) {
+                        Icon(
+                            Icons.Default.MoreVert,
+                            contentDescription = "Mais ações"
                         )
                     }
-                    mode == TableScreenMode.VIEW -> {
-                        Box {
-                            IconButton(
-                                onClick = { onMenuToggle(!menuExpanded) }
-                            ) {
-                                Icon(Icons.Default.MoreVert, contentDescription = "Exportar")
-                            }
-                            DropdownMenu(
-                                expanded = menuExpanded,
-                                onDismissRequest = { onMenuToggle(false) }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text("Compartilhar mensagem") },
-                                    onClick = {
-                                        onShareMessageClick()
-                                        onMenuToggle(false)
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Compartilhar como CSV") },
-                                    onClick = {
-                                        onShareCsvClick()
-                                        onMenuToggle(false)
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Compartilhar como PDF") },
-                                    onClick = {
-                                        onSharePdfClick()
-                                        onMenuToggle(false)
-                                    }
-                                )
-                            }
+
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { onMenuToggle(false) }
+                    ) {
+                        if (mode == TableScreenMode.VIEW) {
+                            DropdownMenuItem(
+                                text = { Text("Compartilhar mensagem") },
+                                onClick = {
+                                    onShareMessageClick()
+                                    onMenuToggle(false)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Compartilhar como CSV") },
+                                onClick = {
+                                    onShareCsvClick()
+                                    onMenuToggle(false)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Compartilhar como PDF") },
+                                onClick = {
+                                    onSharePdfClick()
+                                    onMenuToggle(false)
+                                }
+                            )
+                        } else {
+                            DropdownMenuItem(
+                                text = { Text("Renomear tabela") },
+                                onClick = {
+                                    onRenameClick()
+                                    onMenuToggle(false)
+                                }
+                            )
                         }
                     }
                 }
             }
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        GuildPrimaryButton(
-            text = if (mode == TableScreenMode.VIEW) {
-                "Editar"
-            } else {
-                "Feito"
-            },
-            onClick = if (mode == TableScreenMode.VIEW) {
-                onEditClick
-            } else {
-                onDoneClick
-            },
-        )
-    }
+        }
+    )
 }
 
 @Composable
