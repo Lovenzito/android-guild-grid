@@ -66,7 +66,7 @@ fun GuildTemplateCard(
                 Text(
                     text = disabledMessage,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

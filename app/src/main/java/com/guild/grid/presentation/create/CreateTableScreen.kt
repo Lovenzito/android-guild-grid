@@ -116,7 +116,7 @@ fun CreateTableScreen(
                 disabledMessage = if (uiState.isCreating) {
                     "Aguarde a criação atual."
                 } else {
-                    "Informe um nome para usar este template."
+                    null
                 },
                 onClick = {
                     onTemplateClick(template.id, trimmedName)
@@ -156,6 +156,16 @@ private fun CreateTableHeader(
             singleLine = true,
             enabled = !isCreating
         )
+
+        if (tableName.trim().isEmpty() && !isCreating) {
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Digite um nome para continuar.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f)
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
