@@ -77,6 +77,11 @@ fun CreateTableScreen(
 ) {
     val trimmedName = uiState.tableName.trim()
     val canUseTemplate = trimmedName.isNotEmpty() && !uiState.isCreating
+    val templateDisabledMessage = if (uiState.isCreating) {
+        "Aguarde a criação atual."
+    } else {
+        null
+    }
 
     GuildScreen(
         modifier = modifier
@@ -103,7 +108,9 @@ fun CreateTableScreen(
         }
 
         item {
-            GuildSectionTitle(text = "Escolha um template")
+            TemplateSectionHeader(
+                waitingForName = trimmedName.isEmpty() && !uiState.isCreating
+            )
         }
 
         items(
@@ -115,11 +122,7 @@ fun CreateTableScreen(
                 description = template.description,
                 columnsPreview = template.columnsPreview,
                 enabled = canUseTemplate,
-                disabledMessage = if (uiState.isCreating) {
-                    "Aguarde a criação atual."
-                } else {
-                    null
-                },
+                disabledMessage = templateDisabledMessage,
                 onClick = {
                     onTemplateClick(template.id, trimmedName)
                 }
@@ -170,6 +173,9 @@ private fun CreateTableHeader(
             label = {
                 Text(text = "Nome da tabela")
             },
+            placeholder = {
+                Text(text = "Ex.: Compras da semana")
+            },
             singleLine = true,
             enabled = !isCreating
         )
@@ -185,5 +191,25 @@ private fun CreateTableHeader(
             enabled = canCreate,
             onClick = onCreateBlankClick
         )
+    }
+}
+
+@Composable
+private fun TemplateSectionHeader(
+    waitingForName: Boolean
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        GuildSectionTitle(text = "Escolha um template")
+
+        if (waitingForName) {
+            Text(
+                modifier = Modifier.padding(top = 2.dp),
+                text = "Digite um nome acima para liberar os modelos.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f)
+            )
+        }
     }
 }
