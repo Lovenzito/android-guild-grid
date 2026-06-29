@@ -4,10 +4,8 @@ import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -36,7 +36,6 @@ import com.guild.grid.presentation.components.GuildSectionTitle
 import com.guild.grid.presentation.components.GuildEmptyState
 import com.guild.grid.presentation.components.GuildTableCard
 import com.guild.grid.presentation.components.GuildScreenHeader
-import com.guild.grid.presentation.components.GuildSecondaryButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -438,6 +437,10 @@ private fun HomeHeader(
     onImportBackupClick: () -> Unit,
     showCreateButton: Boolean
 )  {
+    var menuExpanded by rememberSaveable {
+        mutableStateOf(false)
+    }
+
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -445,39 +448,60 @@ private fun HomeHeader(
             title = "Guild Grid",
             description = "Tabelas, listas e notas estruturadas. Offline, simples e rápido.",
             action = {
-                IconButton(
-                    onClick = onTrashClick
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Abrir lixeira"
-                    )
+                Box {
+                    IconButton(
+                        onClick = {
+                            menuExpanded = !menuExpanded
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "Mais opções"
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = {
+                            menuExpanded = false
+                        }
+                    ) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(text = "Lixeira")
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onTrashClick()
+                            }
+                        )
+
+                        DropdownMenuItem(
+                            text = {
+                                Text(text = "Salvar backup")
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onExportBackupClick()
+                            }
+                        )
+
+                        DropdownMenuItem(
+                            text = {
+                                Text(text = "Restaurar backup")
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onImportBackupClick()
+                            }
+                        )
+                    }
                 }
             }
         )
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            GuildSecondaryButton(
-                modifier = Modifier.weight(1f),
-                text = "Salvar backup",
-                onClick = onExportBackupClick
-            )
-
-            GuildSecondaryButton(
-                modifier = Modifier.weight(1f),
-                text = "Restaurar",
-                onClick = onImportBackupClick
-            )
-        }
-
         if (showCreateButton) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             GuildFullWidthPrimaryButton(
                 text = "+ Nova tabela",

@@ -29,6 +29,7 @@ fun QuickNoteViewContent(
         .joinToString(separator = "\n\n")
 
     LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {

@@ -556,6 +556,7 @@ fun TableScreen(
                     TableEditContent(
                         columns = columns,
                         rows = rows,
+                        isQuickNote = resolvedTableKind == TableViewKind.QUICK_NOTE,
                         onColumnNameChange = ::renameColumn,
                         onCellValueChange = ::updateCell,
                         onAddRowClick = ::addRow,
