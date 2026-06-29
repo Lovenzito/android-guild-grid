@@ -100,17 +100,6 @@ fun TableEditContent(
             }
         } else {
             item {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Button(onClick = onAddRowClick) {
-                        Text(text = "+ Linha")
-                    }
-                }
-            }
-
-            item {
                 Text(
                     text = "Colunas",
                     style = MaterialTheme.typography.titleSmall,
