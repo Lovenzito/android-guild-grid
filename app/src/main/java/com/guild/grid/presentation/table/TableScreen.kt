@@ -793,15 +793,6 @@ private fun TableViewContent(
     rows: List<TableRowUiModel>,
     onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit,
 ) {
-    if (rows.isEmpty()) {
-        Text(
-            text = "Esta tabela ainda não tem linhas.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        return
-    }
-
     when (tableKind) {
         TableViewKind.CHECKLIST -> {
             ChecklistViewContent(

@@ -1,10 +1,14 @@
 package com.guild.grid.presentation.table
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -47,11 +51,14 @@ fun CompactTableViewContent(
     BoxWithConstraints(
         modifier = Modifier.fillMaxWidth()
     ) {
-        val baseTableWidth = baseColumnWidths.fold(0.dp) { total, width ->
+        val availableWidth = maxWidth
+        val dividerWidth = (columns.size - 1).coerceAtLeast(0).dp
+        val baseColumnsWidth = baseColumnWidths.fold(0.dp) { total, width ->
             total + width
         }
-        val extraWidth = if (baseTableWidth < maxWidth && baseColumnWidths.isNotEmpty()) {
-            maxWidth - baseTableWidth
+        val baseTableWidth = baseColumnsWidth + dividerWidth
+        val extraWidth = if (baseTableWidth < availableWidth && baseColumnWidths.isNotEmpty()) {
+            availableWidth - baseTableWidth
         } else {
             0.dp
         }
@@ -64,48 +71,63 @@ fun CompactTableViewContent(
         }
         val tableWidth = columnWidths.fold(0.dp) { total, width ->
             total + width
-        }
+        } + dividerWidth
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(horizontalScrollState)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Surface(
-                modifier = Modifier.width(tableWidth),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(horizontalScrollState)
             ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth()
+                Surface(
+                    modifier = Modifier.width(tableWidth),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surface
                 ) {
-                    item {
-                        CompactTableHeaderRow(
-                            columns = columns,
-                            columnWidths = columnWidths
-                        )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        item {
+                            CompactTableHeaderRow(
+                                columns = columns,
+                                columnWidths = columnWidths
+                            )
 
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                        )
-                    }
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                            )
+                        }
 
-                    items(
-                        items = rows,
-                        key = { row -> row.id }
-                    ) { row ->
-                        CompactTableDataRow(
-                            columns = columns,
-                            columnWidths = columnWidths,
-                            row = row,
-                            onBooleanCellToggle = onBooleanCellToggle
-                        )
+                        if (rows.isEmpty()) {
+                            item {
+                                CompactTableEmptyRow()
+                            }
+                        } else {
+                            items(
+                                items = rows,
+                                key = { row -> row.id }
+                            ) { row ->
+                                CompactTableDataRow(
+                                    columns = columns,
+                                    columnWidths = columnWidths,
+                                    row = row,
+                                    onBooleanCellToggle = onBooleanCellToggle
+                                )
 
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-                        )
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                                )
+                            }
+                        }
                     }
                 }
+            }
+
+            if (tableWidth > availableWidth) {
+                CompactTableOverflowHint()
             }
         }
     }
@@ -123,18 +145,105 @@ private fun CompactTableHeaderRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         columns.forEachIndexed { index, column ->
-            Text(
-                modifier = Modifier
-                    .width(columnWidths[index])
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            CompactTableHeaderCell(
                 text = column.name,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                width = columnWidths[index]
             )
+
+            if (index < columns.lastIndex) {
+                CompactTableVerticalDivider(height = 44.dp)
+            }
         }
+    }
+}
+
+@Composable
+private fun CompactTableHeaderCell(
+    text: String,
+    width: Dp
+) {
+    Box(
+        modifier = Modifier
+            .width(width)
+            .heightIn(min = 44.dp)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun CompactTableDataCell(
+    text: String,
+    width: Dp
+) {
+    Text(
+        modifier = Modifier
+            .width(width)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        text = text.ifBlank { "-" },
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (text.isBlank()) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+@Composable
+private fun CompactTableVerticalDivider(
+    height: Dp
+) {
+    Box(
+        modifier = Modifier
+            .width(1.dp)
+            .height(height)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+    )
+}
+
+@Composable
+private fun CompactTableEmptyRow() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 96.dp)
+            .padding(16.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(
+            text = "Nenhuma linha ainda.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun CompactTableOverflowHint() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End
+    ) {
+        Text(
+            text = "Mais colunas >",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.64f)
+        )
     }
 }
 
@@ -171,18 +280,14 @@ private fun CompactTableDataRow(
                     )
                 }
             } else {
-                Text(
-                    modifier = Modifier
-                        .width(columnWidth)
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    text = row.values[column.id]
-                        .orEmpty()
-                        .ifBlank { "-" },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                CompactTableDataCell(
+                    width = columnWidth,
+                    text = row.values[column.id].orEmpty()
                 )
+            }
+
+            if (index < columns.lastIndex) {
+                CompactTableVerticalDivider(height = 52.dp)
             }
         }
     }
