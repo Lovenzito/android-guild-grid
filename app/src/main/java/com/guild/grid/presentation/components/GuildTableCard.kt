@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -52,7 +53,10 @@ fun GuildTableCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
     ) {
         Row(
             modifier = Modifier
@@ -211,7 +215,7 @@ private fun GuildTableCardMarker(
 
     Surface(
         modifier = Modifier.size(44.dp),
-        color = accent.color.copy(alpha = 0.2f),
+        color = accent.color.copy(alpha = 0.24f),
         shape = MaterialTheme.shapes.medium
     ) {
         Box(

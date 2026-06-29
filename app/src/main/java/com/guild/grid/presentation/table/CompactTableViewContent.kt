@@ -85,7 +85,7 @@ fun CompactTableViewContent(
                 Surface(
                     modifier = Modifier.width(tableWidth),
                     shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surface
+                    color = MaterialTheme.colorScheme.surfaceContainer
                 ) {
                     LazyColumn(
                         modifier = Modifier.fillMaxWidth()
@@ -97,7 +97,7 @@ fun CompactTableViewContent(
                             )
 
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                                color = MaterialTheme.colorScheme.outlineVariant
                             )
                         }
 
@@ -118,7 +118,7 @@ fun CompactTableViewContent(
                                 )
 
                                 HorizontalDivider(
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
                                 )
                             }
                         }
@@ -166,7 +166,7 @@ private fun CompactTableHeaderCell(
         modifier = Modifier
             .width(width)
             .heightIn(min = 44.dp)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)),
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.52f)),
         contentAlignment = Alignment.CenterStart
     ) {
         Text(
@@ -212,7 +212,7 @@ private fun CompactTableVerticalDivider(
         modifier = Modifier
             .width(1.dp)
             .height(height)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+            .background(MaterialTheme.colorScheme.outlineVariant)
     )
 }
 

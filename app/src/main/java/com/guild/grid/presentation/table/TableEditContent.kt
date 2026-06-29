@@ -1,5 +1,6 @@
 package com.guild.grid.presentation.table
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -206,6 +208,14 @@ private fun TableEditActionButton(
 ) {
     OutlinedButton(
         modifier = modifier.heightIn(min = 48.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
+        ),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f),
+            contentColor = MaterialTheme.colorScheme.primary
+        ),
         onClick = onClick
     ) {
         Icon(
@@ -242,7 +252,7 @@ private fun QuickNoteEditPanel(
             .fillMaxWidth()
             .heightIn(min = 320.dp),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column(
             modifier = Modifier
@@ -301,7 +311,7 @@ private fun ChecklistEditPanel(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface
+            color = MaterialTheme.colorScheme.surfaceContainer
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
@@ -331,7 +341,7 @@ private fun ChecklistEditPanel(
                         if (index < rows.lastIndex) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(start = 56.dp),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f)
                             )
                         }
                     }
@@ -456,7 +466,7 @@ private fun ColumnEditCard(
     Surface(
         modifier = Modifier.width(columnWidth),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -505,7 +515,7 @@ private fun TableRowEditor(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column(
             modifier = Modifier
@@ -631,7 +641,7 @@ private fun EditMessageCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column(
             modifier = Modifier
