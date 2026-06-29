@@ -64,6 +64,9 @@ interface TableDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertTable(table: TableEntity)
 
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertTables(tables: List<TableEntity>)
+
     @Update
     suspend fun updateTable(table: TableEntity)
 
@@ -151,4 +154,11 @@ interface TableDao {
     """
     )
     suspend fun emptyTrash(): Int
+
+    @Query(
+        """
+    DELETE FROM tables
+    """
+    )
+    suspend fun deleteAllTables()
 }

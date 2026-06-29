@@ -48,6 +48,13 @@ interface RowDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertRows(rows: List<RowEntity>)
 
+    @Query(
+        """
+        DELETE FROM table_rows
+        """
+    )
+    suspend fun deleteAllRows()
+
     @Update
     suspend fun updateRow(row: RowEntity)
 

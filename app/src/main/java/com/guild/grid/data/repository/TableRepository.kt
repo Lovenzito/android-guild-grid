@@ -4,6 +4,7 @@ import com.guild.grid.data.backup.BackupCell
 import com.guild.grid.data.backup.BackupColumn
 import com.guild.grid.data.backup.BackupRow
 import com.guild.grid.data.backup.BackupTable
+import com.guild.grid.data.backup.GUILD_GRID_BACKUP_VERSION
 import com.guild.grid.data.backup.GuildGridBackup
 import com.guild.grid.data.local.database.GuildGridDatabase
 import com.guild.grid.data.local.entity.CellEntity
@@ -60,6 +61,51 @@ class TableRepository(
                     cell.toBackupCell()
                 }
             )
+        }
+    }
+
+    suspend fun importBackup(backup: GuildGridBackup) {
+        require(backup.version == GUILD_GRID_BACKUP_VERSION) {
+            "Backup version is not supported."
+        }
+
+        database.withTransaction {
+            cellDao.deleteAllCells()
+            rowDao.deleteAllRows()
+            columnDao.deleteAllColumns()
+            tableDao.deleteAllTables()
+
+            if (backup.tables.isNotEmpty()) {
+                tableDao.insertTables(
+                    tables = backup.tables.map { table ->
+                        table.toTableEntity()
+                    }
+                )
+            }
+
+            if (backup.columns.isNotEmpty()) {
+                columnDao.insertColumns(
+                    columns = backup.columns.map { column ->
+                        column.toColumnEntity()
+                    }
+                )
+            }
+
+            if (backup.rows.isNotEmpty()) {
+                rowDao.insertRows(
+                    rows = backup.rows.map { row ->
+                        row.toRowEntity()
+                    }
+                )
+            }
+
+            if (backup.cells.isNotEmpty()) {
+                cellDao.insertCells(
+                    cells = backup.cells.map { cell ->
+                        cell.toCellEntity()
+                    }
+                )
+            }
         }
     }
 
@@ -668,6 +714,55 @@ private fun RowEntity.toBackupRow(): BackupRow {
 
 private fun CellEntity.toBackupCell(): BackupCell {
     return BackupCell(
+        id = id,
+        tableId = tableId,
+        rowId = rowId,
+        columnId = columnId,
+        value = value,
+        createdAt = createdAt,
+        updatedAt = updatedAt
+    )
+}
+
+private fun BackupTable.toTableEntity(): TableEntity {
+    return TableEntity(
+        id = id,
+        name = name,
+        templateKey = templateKey,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        deletedAt = deletedAt,
+        folderId = folderId,
+        isFavorite = isFavorite
+    )
+}
+
+private fun BackupColumn.toColumnEntity(): ColumnEntity {
+    return ColumnEntity(
+        id = id,
+        tableId = tableId,
+        name = name,
+        type = type,
+        position = position,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        deletedAt = deletedAt
+    )
+}
+
+private fun BackupRow.toRowEntity(): RowEntity {
+    return RowEntity(
+        id = id,
+        tableId = tableId,
+        position = position,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        deletedAt = deletedAt
+    )
+}
+
+private fun BackupCell.toCellEntity(): CellEntity {
+    return CellEntity(
         id = id,
         tableId = tableId,
         rowId = rowId,

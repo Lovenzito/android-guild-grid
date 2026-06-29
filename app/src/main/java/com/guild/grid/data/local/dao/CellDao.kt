@@ -69,6 +69,13 @@ interface CellDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertCells(cells: List<CellEntity>)
 
+    @Query(
+        """
+        DELETE FROM table_cells
+        """
+    )
+    suspend fun deleteAllCells()
+
     @Update
     suspend fun updateCell(cell: CellEntity)
 

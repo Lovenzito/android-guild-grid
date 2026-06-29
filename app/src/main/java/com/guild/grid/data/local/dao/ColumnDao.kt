@@ -48,6 +48,13 @@ interface ColumnDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertColumns(columns: List<ColumnEntity>)
 
+    @Query(
+        """
+        DELETE FROM table_columns
+        """
+    )
+    suspend fun deleteAllColumns()
+
     @Update
     suspend fun updateColumn(column: ColumnEntity)
 
