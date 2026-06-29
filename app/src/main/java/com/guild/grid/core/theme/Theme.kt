@@ -1,21 +1,19 @@
 package com.guild.grid.core.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-private val LightColorScheme = lightColorScheme(
+private val LightColorScheme = darkColorScheme(
     primary = GuildBlue,
-    onPrimary = GuildSurfaceLight,
+    onPrimary = GuildTextOnAccent,
     secondary = GuildBlueDark,
-    onSecondary = GuildSurfaceLight,
+    onSecondary = GuildTextOnAccent,
     background = GuildBackgroundLight,
     onBackground = GuildTextLight,
     surface = GuildSurfaceLight,
@@ -23,36 +21,36 @@ private val LightColorScheme = lightColorScheme(
     surfaceVariant = GuildBlueSurface,
     onSurfaceVariant = GuildTextMutedLight,
     primaryContainer = GuildBlueSoft,
-    onPrimaryContainer = GuildBlueDark,
+    onPrimaryContainer = GuildTextLight,
     outline = GuildBorderLight,
     outlineVariant = GuildBorderSubtleLight,
-    surfaceContainer = GuildSurfaceLight,
-    surfaceContainerHigh = GuildBlueSurface,
-    surfaceContainerHighest = GuildBlueSoft,
+    surfaceContainer = GuildBlueSurface,
+    surfaceContainerHigh = GuildSurfaceDarkHigh,
+    surfaceContainerHighest = GuildBorderSubtleLight,
     error = GuildDanger,
-    onError = GuildSurfaceLight
+    onError = GuildTextOnAccent
 )
 
 private val DarkColorScheme = darkColorScheme(
     primary = GuildBlue,
-    onPrimary = GuildSurfaceLight,
+    onPrimary = GuildTextOnAccent,
     secondary = GuildBlueDark,
-    onSecondary = GuildSurfaceLight,
+    onSecondary = GuildTextOnAccent,
     background = GuildBackgroundDark,
     onBackground = GuildTextDark,
     surface = GuildSurfaceDark,
     onSurface = GuildTextDark,
-    surfaceVariant = GuildSurfaceDarkHigh,
+    surfaceVariant = GuildBlueSurface,
     onSurfaceVariant = GuildTextMutedDark,
-    primaryContainer = GuildBlueDark,
+    primaryContainer = GuildBlueSoft,
     onPrimaryContainer = GuildTextDark,
     outline = GuildBorderDark,
-    outlineVariant = GuildSurfaceDarkHigh,
-    surfaceContainer = GuildSurfaceDark,
+    outlineVariant = GuildBorderSubtleLight,
+    surfaceContainer = GuildBlueSurface,
     surfaceContainerHigh = GuildSurfaceDarkHigh,
     surfaceContainerHighest = GuildBorderDark,
     error = GuildDanger,
-    onError = GuildSurfaceLight
+    onError = GuildTextOnAccent
 )
 
 @Composable
@@ -61,9 +59,9 @@ fun GuildGridTheme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    val context = LocalContext.current
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
             if (darkTheme) {
                 dynamicDarkColorScheme(context)
             } else {

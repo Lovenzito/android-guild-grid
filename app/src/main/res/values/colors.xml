@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="guild_background">#050B18</color>
+    <color name="guild_primary">#2F7DFF</color>
+    <color name="guild_primary_dark">#155EEF</color>
+    <color name="guild_on_primary">#FFFFFFFF</color>
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>
