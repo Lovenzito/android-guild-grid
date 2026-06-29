@@ -5,11 +5,9 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListScope
@@ -20,6 +18,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -29,13 +28,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.guild.grid.presentation.components.GuildFullWidthPrimaryButton
 import com.guild.grid.presentation.components.GuildScreen
 import com.guild.grid.presentation.components.GuildSectionTitle
 import com.guild.grid.presentation.components.GuildEmptyState
 import com.guild.grid.presentation.components.GuildTableCard
-import com.guild.grid.presentation.components.GuildScreenHeader
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -229,15 +229,13 @@ fun HomeScreen(
         GuildScreen {
             item {
                 HomeHeader(
-                    onCreateTableClick = onCreateTableClick,
                     onTrashClick = onTrashClick,
                     onExportBackupClick = {
                         createBackupDocumentLauncher.launch(BackupDocumentName)
                     },
                     onImportBackupClick = {
                         openBackupDocumentLauncher.launch(arrayOf(BackupDocumentMimeType, "*/*"))
-                    },
-                    showCreateButton = tables.isNotEmpty()
+                    }
                 )
             }
 
@@ -268,6 +266,13 @@ fun HomeScreen(
                             )
                         },
                         singleLine = true
+                    )
+                }
+
+                item {
+                    GuildFullWidthPrimaryButton(
+                        text = "+ Nova tabela",
+                        onClick = onCreateTableClick
                     )
                 }
 
@@ -431,81 +436,89 @@ private fun LazyListScope.tableCardItems(
 
 @Composable
 private fun HomeHeader(
-    onCreateTableClick: () -> Unit,
     onTrashClick: () -> Unit,
     onExportBackupClick: () -> Unit,
-    onImportBackupClick: () -> Unit,
-    showCreateButton: Boolean
-)  {
+    onImportBackupClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = "Guild Grid",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        HomeActionsMenu(
+            onTrashClick = onTrashClick,
+            onExportBackupClick = onExportBackupClick,
+            onImportBackupClick = onImportBackupClick
+        )
+    }
+}
+
+@Composable
+private fun HomeActionsMenu(
+    onTrashClick: () -> Unit,
+    onExportBackupClick: () -> Unit,
+    onImportBackupClick: () -> Unit
+) {
     var menuExpanded by rememberSaveable {
         mutableStateOf(false)
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        GuildScreenHeader(
-            title = "Guild Grid",
-            description = "Tabelas, listas e notas estruturadas. Offline, simples e rápido.",
-            action = {
-                Box {
-                    IconButton(
-                        onClick = {
-                            menuExpanded = !menuExpanded
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = "Mais opções"
-                        )
-                    }
-
-                    DropdownMenu(
-                        expanded = menuExpanded,
-                        onDismissRequest = {
-                            menuExpanded = false
-                        }
-                    ) {
-                        DropdownMenuItem(
-                            text = {
-                                Text(text = "Lixeira")
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                onTrashClick()
-                            }
-                        )
-
-                        DropdownMenuItem(
-                            text = {
-                                Text(text = "Salvar backup")
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                onExportBackupClick()
-                            }
-                        )
-
-                        DropdownMenuItem(
-                            text = {
-                                Text(text = "Restaurar backup")
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                onImportBackupClick()
-                            }
-                        )
-                    }
-                }
+    Box {
+        IconButton(
+            onClick = {
+                menuExpanded = !menuExpanded
             }
-        )
+        ) {
+            Icon(
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = "Mais opções",
+                tint = MaterialTheme.colorScheme.onBackground
+            )
+        }
 
-        if (showCreateButton) {
-            Spacer(modifier = Modifier.height(20.dp))
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = {
+                menuExpanded = false
+            }
+        ) {
+            DropdownMenuItem(
+                text = {
+                    Text(text = "Lixeira")
+                },
+                onClick = {
+                    menuExpanded = false
+                    onTrashClick()
+                }
+            )
 
-            GuildFullWidthPrimaryButton(
-                text = "+ Nova tabela",
-                onClick = onCreateTableClick
+            DropdownMenuItem(
+                text = {
+                    Text(text = "Salvar backup")
+                },
+                onClick = {
+                    menuExpanded = false
+                    onExportBackupClick()
+                }
+            )
+
+            DropdownMenuItem(
+                text = {
+                    Text(text = "Restaurar backup")
+                },
+                onClick = {
+                    menuExpanded = false
+                    onImportBackupClick()
+                }
             )
         }
     }
