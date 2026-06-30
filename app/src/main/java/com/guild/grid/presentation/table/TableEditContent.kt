@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,6 +28,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -92,93 +95,113 @@ fun TableEditContent(
             checklistBooleanColumn != null &&
             checklistTextColumn != null
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    Box(
+        modifier = Modifier.fillMaxSize()
     ) {
-        if (header != null) {
-            item {
-                header()
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                bottom = if (isChecklistEditor) {
+                    16.dp
+                } else {
+                    112.dp
+                }
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (header != null) {
+                item {
+                    header()
+                }
+            }
+
+            when {
+                isQuickNote -> {
+                    item {
+                        QuickNoteEditPanel(
+                            column = quickNoteColumn,
+                            rows = rows,
+                            onCellValueChange = onCellValueChange,
+                            onAddRowClick = onAddRowClick
+                        )
+                    }
+                }
+
+                isChecklistEditor -> {
+                    item {
+                        ChecklistEditPanel(
+                            booleanColumn = checkNotNull(checklistBooleanColumn),
+                            textColumn = checkNotNull(checklistTextColumn),
+                            rows = rows,
+                            onCellValueChange = onCellValueChange,
+                            onDeleteRowClick = onDeleteRowClick,
+                            onAddRowClick = onAddRowClick
+                        )
+                    }
+                }
+
+                else -> {
+                    item {
+                        TableColumnEditor(
+                            columns = columns,
+                            horizontalScrollState = tableHorizontalScrollState,
+                            showScrollHint = shouldShowTableScrollHint,
+                            onColumnNameChange = onColumnNameChange,
+                            onDeleteColumnClick = onDeleteColumnClick
+                        )
+                    }
+
+                    if (rows.isEmpty()) {
+                        item {
+                            EmptyRowsEditor(
+                                onAddRowClick = onAddRowClick
+                            )
+                        }
+                    } else {
+                        itemsIndexed(
+                            items = rows,
+                            key = { _, row -> row.id }
+                        ) { index, row ->
+                            TableRowEditor(
+                                index = index,
+                                columns = columns,
+                                row = row,
+                                horizontalScrollState = tableHorizontalScrollState,
+                                onCellValueChange = onCellValueChange,
+                                onDeleteRowClick = onDeleteRowClick
+                            )
+                        }
+
+                        item {
+                            AddRowFooter(
+                                onAddRowClick = onAddRowClick
+                            )
+                        }
+                    }
+                }
             }
         }
 
         if (!isChecklistEditor) {
-            item {
-                TableEditActionBar(
-                    isQuickNote = isQuickNote,
-                    isChecklist = isChecklist,
-                    onAddRowClick = onAddRowClick,
-                    onAddColumnClick = onAddColumnClick,
-                    onAddBooleanColumnClick = onAddBooleanColumnClick
-                )
-            }
-        }
-
-        when {
-            isQuickNote -> {
-                item {
-                    QuickNoteEditPanel(
-                        column = quickNoteColumn,
-                        rows = rows,
-                        onCellValueChange = onCellValueChange,
-                        onAddRowClick = onAddRowClick
-                    )
-                }
-            }
-
-            isChecklistEditor -> {
-                item {
-                    ChecklistEditPanel(
-                        booleanColumn = checkNotNull(checklistBooleanColumn),
-                        textColumn = checkNotNull(checklistTextColumn),
-                        rows = rows,
-                        onCellValueChange = onCellValueChange,
-                        onDeleteRowClick = onDeleteRowClick,
-                        onAddRowClick = onAddRowClick
-                    )
-                }
-            }
-
-            else -> {
-                item {
-                    TableColumnEditor(
-                        columns = columns,
-                        horizontalScrollState = tableHorizontalScrollState,
-                        showScrollHint = shouldShowTableScrollHint,
-                        onColumnNameChange = onColumnNameChange,
-                        onDeleteColumnClick = onDeleteColumnClick
-                    )
-                }
-
-                if (rows.isEmpty()) {
-                    item {
-                        EmptyRowsEditor(
-                            onAddRowClick = onAddRowClick
-                        )
-                    }
-                } else {
-                    itemsIndexed(
-                        items = rows,
-                        key = { _, row -> row.id }
-                    ) { index, row ->
-                        TableRowEditor(
-                            index = index,
-                            columns = columns,
-                            row = row,
-                            horizontalScrollState = tableHorizontalScrollState,
-                            onCellValueChange = onCellValueChange,
-                            onDeleteRowClick = onDeleteRowClick
-                        )
-                    }
-                }
-            }
+            TableEditBottomActionMenu(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = 16.dp)
+                    .navigationBarsPadding()
+                    .imePadding(),
+                isQuickNote = isQuickNote,
+                isChecklist = isChecklist,
+                onAddRowClick = onAddRowClick,
+                onAddColumnClick = onAddColumnClick,
+                onAddBooleanColumnClick = onAddBooleanColumnClick
+            )
         }
     }
 }
 
 @Composable
-private fun TableEditActionBar(
+private fun TableEditBottomActionMenu(
+    modifier: Modifier = Modifier,
     isQuickNote: Boolean,
     isChecklist: Boolean,
     onAddRowClick: () -> Unit,
@@ -186,16 +209,34 @@ private fun TableEditActionBar(
     onAddBooleanColumnClick: () -> Unit
 ) {
     if (isQuickNote) {
-        TableEditActionButton(
-            text = "Adicionar nota",
+        ExtendedFloatingActionButton(
+            modifier = modifier,
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null
+                )
+            },
+            text = {
+                Text(text = "Nota")
+            },
             onClick = onAddRowClick
         )
         return
     }
 
     if (isChecklist) {
-        TableEditActionButton(
-            text = "Adicionar item",
+        ExtendedFloatingActionButton(
+            modifier = modifier,
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null
+                )
+            },
+            text = {
+                Text(text = "Item")
+            },
             onClick = onAddRowClick
         )
         return
@@ -206,10 +247,18 @@ private fun TableEditActionBar(
     }
 
     Box(
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier
     ) {
-        TableEditActionButton(
-            text = "Adicionar estrutura",
+        ExtendedFloatingActionButton(
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null
+                )
+            },
+            text = {
+                Text(text = "Adicionar")
+            },
             onClick = {
                 menuExpanded = true
             }
@@ -267,36 +316,6 @@ private fun TableEditActionBar(
                 }
             )
         }
-    }
-}
-
-@Composable
-private fun TableEditActionButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    OutlinedButton(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
-        ),
-        onClick = onClick
-    ) {
-        Icon(
-            imageVector = Icons.Default.Add,
-            contentDescription = null
-        )
-
-        Text(
-            modifier = Modifier.padding(start = 6.dp),
-            text = text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
@@ -796,6 +815,27 @@ private fun tableEditColumnAccent(
         normalizedName.contains("pago") ||
                 normalizedName.contains("feito") -> Color(0xFF22C55E)
         else -> TableEditColumnAccentPalette[index % TableEditColumnAccentPalette.size]
+    }
+}
+
+@Composable
+private fun AddRowFooter(
+    onAddRowClick: () -> Unit
+) {
+    Button(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp),
+        onClick = onAddRowClick
+    ) {
+        Icon(
+            imageVector = Icons.Default.Add,
+            contentDescription = null
+        )
+        Text(
+            modifier = Modifier.padding(start = 8.dp),
+            text = "Adicionar linha"
+        )
     }
 }
 
