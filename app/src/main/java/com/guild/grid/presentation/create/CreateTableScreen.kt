@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.guild.grid.presentation.components.GuildFullWidthPrimaryButton
 import com.guild.grid.presentation.components.GuildScreen
 import com.guild.grid.presentation.components.GuildScreenHeader
 import com.guild.grid.presentation.components.GuildSectionTitle
@@ -82,6 +81,11 @@ fun CreateTableScreen(
     } else {
         null
     }
+    val blankTableDisabledMessage = when {
+        uiState.isCreating -> "Aguarde a criação atual."
+        trimmedName.isEmpty() -> "Digite um nome acima para criar."
+        else -> null
+    }
 
     GuildScreen(
         modifier = modifier
@@ -89,11 +93,9 @@ fun CreateTableScreen(
         item {
             CreateTableHeader(
                 tableName = uiState.tableName,
-                canCreate = uiState.canCreateBlankTable,
                 isCreating = uiState.isCreating,
                 onTableNameChange = onTableNameChange,
-                onBackClick = onBackClick,
-                onCreateBlankClick = onCreateBlankClick
+                onBackClick = onBackClick
             )
         }
 
@@ -105,6 +107,14 @@ fun CreateTableScreen(
                     color = MaterialTheme.colorScheme.error
                 )
             }
+        }
+
+        item {
+            BlankTableSection(
+                enabled = uiState.canCreateBlankTable,
+                disabledMessage = blankTableDisabledMessage,
+                onCreateBlankClick = onCreateBlankClick
+            )
         }
 
         item {
@@ -134,11 +144,9 @@ fun CreateTableScreen(
 @Composable
 private fun CreateTableHeader(
     tableName: String,
-    canCreate: Boolean,
     isCreating: Boolean,
     onTableNameChange: (String) -> Unit,
-    onBackClick: () -> Unit,
-    onCreateBlankClick: () -> Unit
+    onBackClick: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -179,16 +187,28 @@ private fun CreateTableHeader(
             singleLine = true,
             enabled = !isCreating
         )
+    }
+}
 
-        Spacer(modifier = Modifier.height(12.dp))
+@Composable
+private fun BlankTableSection(
+    enabled: Boolean,
+    disabledMessage: String?,
+    onCreateBlankClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        GuildSectionTitle(text = "Começar do zero")
 
-        GuildFullWidthPrimaryButton(
-            text = if (isCreating) {
-                "Criando..."
-            } else {
-                "Criar em branco"
-            },
-            enabled = canCreate,
+        Spacer(modifier = Modifier.height(8.dp))
+
+        GuildTemplateCard(
+            title = "Tabela do zero",
+            description = "Crie uma tabela vazia para personalizar depois.",
+            columnsPreview = "Coluna 1 · Coluna 2 · Coluna 3",
+            enabled = enabled,
+            disabledMessage = disabledMessage,
             onClick = onCreateBlankClick
         )
     }
