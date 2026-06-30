@@ -61,7 +61,7 @@ fun ChecklistViewContent(
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
             ChecklistProgressSummary(
@@ -75,7 +75,7 @@ fun ChecklistViewContent(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface
+                color = MaterialTheme.colorScheme.surfaceContainer
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth()
@@ -94,7 +94,7 @@ fun ChecklistViewContent(
 
                         if (index < visibleRows.lastIndex) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(start = 56.dp),
+                                modifier = Modifier.padding(start = 52.dp),
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
                             )
                         }
@@ -151,8 +151,8 @@ private fun ChecklistItemRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(end = 8.dp),
+            .heightIn(min = 52.dp)
+            .padding(end = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(
@@ -163,13 +163,13 @@ private fun ChecklistItemRow(
         Text(
             modifier = Modifier.weight(1f),
             text = itemText,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
             color = if (checked) {
                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.56f)
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
-            maxLines = 3,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textDecoration = if (checked) {
                 TextDecoration.LineThrough
@@ -185,9 +185,9 @@ private fun ChecklistEmptyState() {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 120.dp),
+            .heightIn(min = 112.dp),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column(
             modifier = Modifier
