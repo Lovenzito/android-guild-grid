@@ -6,7 +6,6 @@ import com.guild.grid.data.local.entity.TableEntity
 import com.guild.grid.data.repository.TableRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import com.guild.grid.domain.usecase.DuplicateTableUseCase
 import com.guild.grid.domain.usecase.ExportLocalBackupUseCase
@@ -14,11 +13,16 @@ import com.guild.grid.domain.usecase.ImportLocalBackupUseCase
 import com.guild.grid.domain.usecase.MoveTableToTrashUseCase
 import com.guild.grid.domain.usecase.RestoreTableFromTrashUseCase
 import com.guild.grid.domain.usecase.SetTableFavoriteUseCase
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 
 data class HomeUiState(
     val tables: List<HomeTableItem> = emptyList()
 )
+
+private const val HOME_UPDATED_LABEL_TICK_MS = 60_000L
 
 class HomeViewModel(
     tableRepository: TableRepository,
@@ -32,10 +36,10 @@ class HomeViewModel(
 
     val uiState: StateFlow<HomeUiState> = tableRepository
         .observeActiveTables()
-        .map { tables ->
+        .combine(homeUpdatedLabelTicker()) { tables, nowMillis ->
             HomeUiState(
                 tables = tables.map { table ->
-                    table.toHomeTableItem()
+                    table.toHomeTableItem(nowMillis = nowMillis)
                 }
             )
         }
@@ -151,13 +155,25 @@ class HomeViewModel(
     }
 }
 
-private fun TableEntity.toHomeTableItem(): HomeTableItem {
+private fun homeUpdatedLabelTicker() = flow {
+    while (true) {
+        emit(System.currentTimeMillis())
+        delay(HOME_UPDATED_LABEL_TICK_MS)
+    }
+}
+
+private fun TableEntity.toHomeTableItem(
+    nowMillis: Long
+): HomeTableItem {
     return HomeTableItem(
         id = id,
         name = name,
         templateLabel = templateKey.toTemplateLabel(),
         summary = templateKey.toSummary(),
-        updatedLabel = "Atualizado recentemente",
+        updatedLabel = formatRelativeUpdatedLabel(
+            updatedAtMillis = updatedAt,
+            nowMillis = nowMillis
+        ),
         isFavorite = isFavorite
     )
 }
