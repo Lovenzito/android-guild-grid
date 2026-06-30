@@ -1,5 +1,6 @@
 package com.guild.grid.presentation.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,13 +50,20 @@ fun GuildTableCard(
         mutableStateOf(false)
     }
     val hasMoreActions = onDuplicateClick != null || onMoveToTrashClick != null
+    val accent = remember(templateLabel) {
+        templateLabel.toTableCardAccent()
+    }
 
     Card(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = accent.color.copy(alpha = 0.10f)
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = accent.color.copy(alpha = 0.38f)
         )
     ) {
         Column(
@@ -69,7 +77,7 @@ fun GuildTableCard(
                 verticalAlignment = Alignment.Top
             ) {
                 GuildTableCardMarker(
-                    templateLabel = templateLabel
+                    accent = accent
                 )
 
                 Column(
@@ -181,7 +189,7 @@ fun GuildTableCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                    color = accent.color.copy(alpha = 0.18f),
                     shape = MaterialTheme.shapes.small
                 ) {
                     Text(
@@ -191,7 +199,7 @@ fun GuildTableCard(
                         ),
                         text = templateLabel,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = accent.color,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -214,15 +222,11 @@ fun GuildTableCard(
 
 @Composable
 private fun GuildTableCardMarker(
-    templateLabel: String
+    accent: TableCardAccent
 ) {
-    val accent = remember(templateLabel) {
-        templateLabel.toTableCardAccent()
-    }
-
     Surface(
         modifier = Modifier.size(44.dp),
-        color = accent.color.copy(alpha = 0.24f),
+        color = accent.color.copy(alpha = 0.28f),
         shape = MaterialTheme.shapes.medium
     ) {
         Box(
