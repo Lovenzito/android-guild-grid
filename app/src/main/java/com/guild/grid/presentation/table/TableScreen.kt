@@ -544,6 +544,7 @@ fun TableScreen(
                     Spacer(modifier = Modifier.height(20.dp))
 
                     TableViewContent(
+                        modifier = Modifier.weight(1f),
                         tableKind = resolvedTableKind,
                         columns = columns,
                         rows = rows,
@@ -709,33 +710,39 @@ private fun TableHeader(
 
 @Composable
 private fun TableViewContent(
+    modifier: Modifier = Modifier,
     tableKind: TableViewKind,
     columns: List<TableColumnUiModel>,
     rows: List<TableRowUiModel>,
     onBooleanCellToggle: (rowId: String, columnId: String, checked: Boolean) -> Unit,
 ) {
-    when (tableKind) {
-        TableViewKind.CHECKLIST -> {
-            ChecklistViewContent(
-                columns = columns,
-                rows = rows,
-                onBooleanCellToggle = onBooleanCellToggle,
-            )
-        }
+    Box(
+        modifier = modifier
+    ) {
+        when (tableKind) {
+            TableViewKind.CHECKLIST -> {
+                ChecklistViewContent(
+                    columns = columns,
+                    rows = rows,
+                    onBooleanCellToggle = onBooleanCellToggle,
+                )
+            }
 
-        TableViewKind.QUICK_NOTE -> {
-            QuickNoteViewContent(
-                columns = columns,
-                rows = rows,
-            )
-        }
+            TableViewKind.QUICK_NOTE -> {
+                QuickNoteViewContent(
+                    modifier = Modifier.fillMaxSize(),
+                    columns = columns,
+                    rows = rows,
+                )
+            }
 
-        TableViewKind.COMPACT_TABLE -> {
-            CompactTableViewContent(
-                columns = columns,
-                rows = rows,
-                onBooleanCellToggle = onBooleanCellToggle,
-            )
+            TableViewKind.COMPACT_TABLE -> {
+                CompactTableViewContent(
+                    columns = columns,
+                    rows = rows,
+                    onBooleanCellToggle = onBooleanCellToggle,
+                )
+            }
         }
     }
 }

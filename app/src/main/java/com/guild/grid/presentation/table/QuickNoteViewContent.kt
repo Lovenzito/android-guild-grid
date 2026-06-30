@@ -1,8 +1,9 @@
 package com.guild.grid.presentation.table
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.sp
 fun QuickNoteViewContent(
     columns: List<TableColumnUiModel>,
     rows: List<TableRowUiModel>,
+    modifier: Modifier = Modifier,
 ) {
     val contentColumn = columns.firstOrNull()
     val noteText = rows
@@ -33,10 +35,19 @@ fun QuickNoteViewContent(
         .joinToString(separator = "\n\n")
 
     LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        item {
+            Text(
+                text = "Nota",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+
         item {
             if (noteText.isBlank()) {
                 QuickNoteEmptyState()
@@ -52,20 +63,18 @@ private fun QuickNoteReadingCard(
     noteText: String
 ) {
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 180.dp),
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         SelectionContainer {
             Text(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp, vertical = 18.dp),
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
                 text = noteText,
                 style = MaterialTheme.typography.bodyLarge,
-                lineHeight = 26.sp,
+                lineHeight = 28.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
@@ -79,7 +88,7 @@ private fun QuickNoteEmptyState() {
             .fillMaxWidth()
             .heightIn(min = 140.dp),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column(
             modifier = Modifier
