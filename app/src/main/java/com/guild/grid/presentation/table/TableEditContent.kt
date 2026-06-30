@@ -22,22 +22,44 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+
+private val TableEditRowCellWidth = 160.dp
+private val TableEditStructureCellWidth = 163.dp
+private val TableEditColumnAccentPalette = listOf(
+    Color(0xFF3B82F6),
+    Color(0xFF14B8A6),
+    Color(0xFFA855F7),
+    Color(0xFFF59E0B),
+    Color(0xFF22C55E),
+    Color(0xFF38BDF8)
+)
 
 @Composable
 fun TableEditContent(
@@ -66,6 +88,9 @@ fun TableEditContent(
     }
     val tableHorizontalScrollState = rememberScrollState()
     val shouldShowTableScrollHint = columns.size > 2
+    val isChecklistEditor = isChecklist &&
+            checklistBooleanColumn != null &&
+            checklistTextColumn != null
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -78,14 +103,16 @@ fun TableEditContent(
             }
         }
 
-        item {
-            TableEditActionBar(
-                isQuickNote = isQuickNote,
-                isChecklist = isChecklist,
-                onAddRowClick = onAddRowClick,
-                onAddColumnClick = onAddColumnClick,
-                onAddBooleanColumnClick = onAddBooleanColumnClick
-            )
+        if (!isChecklistEditor) {
+            item {
+                TableEditActionBar(
+                    isQuickNote = isQuickNote,
+                    isChecklist = isChecklist,
+                    onAddRowClick = onAddRowClick,
+                    onAddColumnClick = onAddColumnClick,
+                    onAddBooleanColumnClick = onAddBooleanColumnClick
+                )
+            }
         }
 
         when {
@@ -100,11 +127,11 @@ fun TableEditContent(
                 }
             }
 
-            isChecklist && checklistBooleanColumn != null && checklistTextColumn != null -> {
+            isChecklistEditor -> {
                 item {
                     ChecklistEditPanel(
-                        booleanColumn = checklistBooleanColumn,
-                        textColumn = checklistTextColumn,
+                        booleanColumn = checkNotNull(checklistBooleanColumn),
+                        textColumn = checkNotNull(checklistTextColumn),
                         rows = rows,
                         onCellValueChange = onCellValueChange,
                         onDeleteRowClick = onDeleteRowClick,
@@ -158,44 +185,87 @@ private fun TableEditActionBar(
     onAddColumnClick: () -> Unit,
     onAddBooleanColumnClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    if (isQuickNote) {
+        TableEditActionButton(
+            text = "Adicionar nota",
+            onClick = onAddRowClick
+        )
+        return
+    }
+
+    if (isChecklist) {
+        TableEditActionButton(
+            text = "Adicionar item",
+            onClick = onAddRowClick
+        )
+        return
+    }
+
+    var menuExpanded by remember {
+        mutableStateOf(false)
+    }
+
+    Box(
+        modifier = Modifier.fillMaxWidth()
     ) {
-        when {
-            isQuickNote -> {
-                TableEditActionButton(
-                    modifier = Modifier.weight(1f),
-                    text = "Nota",
-                    onClick = onAddRowClick
-                )
+        TableEditActionButton(
+            text = "Adicionar estrutura",
+            onClick = {
+                menuExpanded = true
             }
+        )
 
-            isChecklist -> {
-                TableEditActionButton(
-                    modifier = Modifier.weight(1f),
-                    text = "Item",
-                    onClick = onAddRowClick
-                )
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = {
+                menuExpanded = false
             }
-
-            else -> {
-                TableEditActionButton(
-                    modifier = Modifier.weight(1f),
-                    text = "Linha",
-                    onClick = onAddRowClick
-                )
-                TableEditActionButton(
-                    modifier = Modifier.weight(1f),
-                    text = "Coluna",
-                    onClick = onAddColumnClick
-                )
-                TableEditActionButton(
-                    modifier = Modifier.weight(1f),
-                    text = "Checkbox",
-                    onClick = onAddBooleanColumnClick
-                )
-            }
+        ) {
+            DropdownMenuItem(
+                text = {
+                    Text(text = "Linha")
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null
+                    )
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAddRowClick()
+                }
+            )
+            DropdownMenuItem(
+                text = {
+                    Text(text = "Coluna")
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null
+                    )
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAddColumnClick()
+                }
+            )
+            DropdownMenuItem(
+                text = {
+                    Text(text = "Checkbox")
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null
+                    )
+                },
+                onClick = {
+                    menuExpanded = false
+                    onAddBooleanColumnClick()
+                }
+            )
         }
     }
 }
@@ -207,14 +277,12 @@ private fun TableEditActionButton(
     modifier: Modifier = Modifier
 ) {
     OutlinedButton(
-        modifier = modifier.heightIn(min = 48.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
         border = BorderStroke(
             width = 1.dp,
             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
-        ),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f),
-            contentColor = MaterialTheme.colorScheme.primary
         ),
         onClick = onClick
     ) {
@@ -304,6 +372,33 @@ private fun ChecklistEditPanel(
     onDeleteRowClick: (rowId: String) -> Unit,
     onAddRowClick: () -> Unit
 ) {
+    var knownRowIds by remember {
+        mutableStateOf(rows.map { row -> row.id }.toSet())
+    }
+    var shouldFocusAddedRow by remember {
+        mutableStateOf(false)
+    }
+    var focusedRowId by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    LaunchedEffect(rows) {
+        val currentRowIds = rows.map { row -> row.id }.toSet()
+
+        if (shouldFocusAddedRow) {
+            val addedRow = rows.firstOrNull { row ->
+                row.id !in knownRowIds
+            }
+
+            if (addedRow != null) {
+                focusedRowId = addedRow.id
+                shouldFocusAddedRow = false
+            }
+        }
+
+        knownRowIds = currentRowIds
+    }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -327,6 +422,7 @@ private fun ChecklistEditPanel(
                             checked = row.values[booleanColumn.id]
                                 .equals("true", ignoreCase = true),
                             itemText = row.values[textColumn.id].orEmpty(),
+                            requestFocus = row.id == focusedRowId,
                             onCheckedChange = { checked ->
                                 onCellValueChange(row.id, booleanColumn.id, checked.toString())
                             },
@@ -335,6 +431,9 @@ private fun ChecklistEditPanel(
                             },
                             onDeleteClick = {
                                 onDeleteRowClick(row.id)
+                            },
+                            onFocusRequested = {
+                                focusedRowId = null
                             }
                         )
 
@@ -353,7 +452,10 @@ private fun ChecklistEditPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 52.dp),
-            onClick = onAddRowClick
+            onClick = {
+                shouldFocusAddedRow = true
+                onAddRowClick()
+            }
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
@@ -371,10 +473,23 @@ private fun ChecklistEditPanel(
 private fun ChecklistEditRow(
     checked: Boolean,
     itemText: String,
+    requestFocus: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     onTextChange: (String) -> Unit,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
+    onFocusRequested: () -> Unit
 ) {
+    val focusRequester = remember {
+        FocusRequester()
+    }
+
+    LaunchedEffect(requestFocus) {
+        if (requestFocus) {
+            focusRequester.requestFocus()
+            onFocusRequested()
+        }
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -388,7 +503,9 @@ private fun ChecklistEditRow(
         )
 
         OutlinedTextField(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester),
             value = itemText,
             onValueChange = onTextChange,
             singleLine = true
@@ -432,9 +549,12 @@ private fun TableColumnEditor(
             modifier = Modifier.horizontalScroll(horizontalScrollState),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            columns.forEach { column ->
+            columns.forEachIndexed { index, column ->
+                val accentColor = tableEditColumnAccent(index, column)
+
                 ColumnEditCard(
                     column = column,
+                    accentColor = accentColor,
                     enabledDelete = canDeleteColumns,
                     onColumnNameChange = onColumnNameChange,
                     onDeleteColumnClick = onDeleteColumnClick
@@ -453,20 +573,19 @@ private fun TableColumnEditor(
 @Composable
 private fun ColumnEditCard(
     column: TableColumnUiModel,
+    accentColor: Color,
     enabledDelete: Boolean,
     onColumnNameChange: (columnId: String, name: String) -> Unit,
     onDeleteColumnClick: (columnId: String) -> Unit
 ) {
-    val columnWidth = if (column.type == "boolean") {
-        144.dp
-    } else {
-        176.dp
-    }
-
     Surface(
-        modifier = Modifier.width(columnWidth),
+        modifier = Modifier.width(TableEditStructureCellWidth),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = accentColor.copy(alpha = 0.10f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = accentColor.copy(alpha = 0.42f)
+        )
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -478,6 +597,12 @@ private fun ColumnEditCard(
                 onValueChange = { newName ->
                     onColumnNameChange(column.id, newName)
                 },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = accentColor,
+                    unfocusedBorderColor = accentColor.copy(alpha = 0.58f),
+                    focusedLabelColor = accentColor,
+                    cursorColor = accentColor
+                ),
                 label = {
                     Text(
                         text = if (column.type == "boolean") {
@@ -493,6 +618,10 @@ private fun ColumnEditCard(
             OutlinedButton(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = enabledDelete,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = accentColor.copy(alpha = 0.42f)
+                ),
                 onClick = {
                     onDeleteColumnClick(column.id)
                 }
@@ -553,10 +682,13 @@ private fun TableRowEditor(
                 modifier = Modifier.horizontalScroll(horizontalScrollState),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                columns.forEach { column ->
+                columns.forEachIndexed { columnIndex, column ->
+                    val accentColor = tableEditColumnAccent(columnIndex, column)
+
                     TableCellEditor(
                         column = column,
                         value = row.values[column.id].orEmpty(),
+                        accentColor = accentColor,
                         onValueChange = { newValue ->
                             onCellValueChange(row.id, column.id, newValue)
                         }
@@ -589,33 +721,81 @@ private fun TableEditScrollHint(
 private fun TableCellEditor(
     column: TableColumnUiModel,
     value: String,
+    accentColor: Color,
     onValueChange: (String) -> Unit
 ) {
     if (column.type == "boolean") {
-        Box(
+        Surface(
             modifier = Modifier
-                .width(112.dp)
-                .height(64.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Checkbox(
-                modifier = Modifier.size(40.dp),
-                checked = value.equals("true", ignoreCase = true),
-                onCheckedChange = { checked ->
-                    onValueChange(checked.toString())
-                }
+                .width(TableEditStructureCellWidth)
+                .height(56.dp),
+            shape = MaterialTheme.shapes.small,
+            color = accentColor.copy(alpha = 0.10f),
+            border = BorderStroke(
+                width = 1.dp,
+                color = accentColor.copy(alpha = 0.58f)
             )
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Checkbox(
+                    modifier = Modifier.size(40.dp),
+                    checked = value.equals("true", ignoreCase = true),
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = accentColor,
+                        uncheckedColor = accentColor.copy(alpha = 0.72f)
+                    ),
+                    onCheckedChange = { checked ->
+                        onValueChange(checked.toString())
+                    }
+                )
+            }
         }
     } else {
         OutlinedTextField(
-            modifier = Modifier.width(160.dp),
+            modifier = Modifier.width(TableEditRowCellWidth),
             value = value,
             onValueChange = onValueChange,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = accentColor,
+                unfocusedBorderColor = accentColor.copy(alpha = 0.58f),
+                focusedLabelColor = accentColor,
+                cursorColor = accentColor
+            ),
             label = {
                 Text(text = column.name)
             },
             singleLine = true
         )
+    }
+}
+
+private fun tableEditColumnAccent(
+    index: Int,
+    column: TableColumnUiModel
+): Color {
+    val normalizedName = column.name.trim().lowercase()
+
+    return when {
+        column.type == "boolean" -> Color(0xFF22C55E)
+        normalizedName.contains("produto") ||
+                normalizedName.contains("item") ||
+                normalizedName.contains("nome") -> Color(0xFF3B82F6)
+        normalizedName.contains("qtd") ||
+                normalizedName.contains("quant") -> Color(0xFF14B8A6)
+        normalizedName.contains("categoria") ||
+                normalizedName.contains("tipo") ||
+                normalizedName.contains("local") -> Color(0xFFA855F7)
+        normalizedName.contains("preco") ||
+                normalizedName.contains("valor") ||
+                normalizedName.contains("total") -> Color(0xFFF59E0B)
+        normalizedName.contains("data") ||
+                normalizedName.contains("status") -> Color(0xFF38BDF8)
+        normalizedName.contains("pago") ||
+                normalizedName.contains("feito") -> Color(0xFF22C55E)
+        else -> TableEditColumnAccentPalette[index % TableEditColumnAccentPalette.size]
     }
 }
 

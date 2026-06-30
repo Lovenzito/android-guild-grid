@@ -28,6 +28,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+private val CompactDefaultColumnWidth = 152.dp
+private val CompactBooleanColumnWidth = 155.dp
+
 @Composable
 fun CompactTableViewContent(
     columns: List<TableColumnUiModel>,
@@ -297,10 +300,10 @@ private fun compactColumnWidth(column: TableColumnUiModel): Dp {
     val normalizedName = column.name.trim().lowercase()
 
     return when {
-        column.type == "boolean" -> 72.dp
+        column.type == "boolean" -> CompactBooleanColumnWidth
         normalizedName in setOf("qtd", "qty", "tipo") -> 84.dp
         normalizedName in setOf("data", "valor", "status") -> 112.dp
         normalizedName.contains("descr") -> 184.dp
-        else -> 152.dp
+        else -> CompactDefaultColumnWidth
     }
 }
