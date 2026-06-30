@@ -58,148 +58,155 @@ fun GuildTableCard(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            GuildTableCardMarker(
-                templateLabel = templateLabel
-            )
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
             ) {
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                GuildTableCardMarker(
+                    templateLabel = templateLabel
                 )
 
-                Text(
-                    text = summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 12.dp, end = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                        shape = MaterialTheme.shapes.small
-                    ) {
-                        Text(
-                            modifier = Modifier.padding(
-                                horizontal = 8.dp,
-                                vertical = 3.dp
-                            ),
-                            text = templateLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
 
                     Text(
-                        modifier = Modifier
-                            .padding(start = 8.dp)
-                            .weight(1f),
-                        text = updatedLabel,
-                        style = MaterialTheme.typography.labelSmall,
+                        text = summary,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(0.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (onFavoriteClick != null) {
+                        IconButton(
+                            modifier = Modifier.size(40.dp),
+                            onClick = onFavoriteClick
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = if (isFavorite) {
+                                    "Remover dos favoritos"
+                                } else {
+                                    "Adicionar aos favoritos"
+                                },
+                                tint = if (isFavorite) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                            )
+                        }
+                    }
+
+                    if (hasMoreActions) {
+                        Box {
+                            IconButton(
+                                modifier = Modifier.size(40.dp),
+                                onClick = {
+                                    isMenuExpanded = true
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.MoreVert,
+                                    contentDescription = "Mais ações",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            DropdownMenu(
+                                expanded = isMenuExpanded,
+                                onDismissRequest = {
+                                    isMenuExpanded = false
+                                }
+                            ) {
+                                if (onDuplicateClick != null) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(text = "Duplicar")
+                                        },
+                                        onClick = {
+                                            isMenuExpanded = false
+                                            onDuplicateClick()
+                                        }
+                                    )
+                                }
+
+                                if (onMoveToTrashClick != null) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = "Mover para lixeira",
+                                                color = MaterialTheme.colorScheme.error
+                                            )
+                                        },
+                                        onClick = {
+                                            isMenuExpanded = false
+                                            onMoveToTrashClick()
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(0.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 56.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (onFavoriteClick != null) {
-                    IconButton(
-                        modifier = Modifier.size(40.dp),
-                        onClick = onFavoriteClick
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = if (isFavorite) {
-                                "Remover dos favoritos"
-                            } else {
-                                "Adicionar aos favoritos"
-                            },
-                            tint = if (isFavorite) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    }
+                Surface(
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                    shape = MaterialTheme.shapes.small
+                ) {
+                    Text(
+                        modifier = Modifier.padding(
+                            horizontal = 8.dp,
+                            vertical = 3.dp
+                        ),
+                        text = templateLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
 
-                if (hasMoreActions) {
-                    Box {
-                        IconButton(
-                            modifier = Modifier.size(40.dp),
-                            onClick = {
-                                isMenuExpanded = true
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = "Mais ações",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        DropdownMenu(
-                            expanded = isMenuExpanded,
-                            onDismissRequest = {
-                                isMenuExpanded = false
-                            }
-                        ) {
-                            if (onDuplicateClick != null) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(text = "Duplicar")
-                                    },
-                                    onClick = {
-                                        isMenuExpanded = false
-                                        onDuplicateClick()
-                                    }
-                                )
-                            }
-
-                            if (onMoveToTrashClick != null) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = "Mover para lixeira",
-                                            color = MaterialTheme.colorScheme.error
-                                        )
-                                    },
-                                    onClick = {
-                                        isMenuExpanded = false
-                                        onMoveToTrashClick()
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
+                Text(
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .weight(1f),
+                    text = updatedLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
